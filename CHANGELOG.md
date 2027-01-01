@@ -26,3 +26,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Automatic grants for simple requests, off by default: asked before the date, first request in the course, a new date that is near. Everything that would show a note to staff still waits for a person.
 - Overview of all courses of a category or the site, by course and by age, with a CSV file. Reasons are never part of it.
 - Administrators can save the settings of a quiz as a preset for the whole site.
+- Backup, restore and copies: settings always, requests and sittings with user data, documents never.
+- Course reset, deleted accounts, and export and deletion through the privacy tools of Moodle.
+- Guides for teachers and students, administrators, and developers of other systems.

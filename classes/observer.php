@@ -56,4 +56,26 @@ final class observer {
             life::delete_quiz((int) $quizid);
         }
     }
+
+    /**
+     * A course was reset.
+     *
+     * @param \core\event\course_reset_ended $event the event
+     */
+    public static function course_reset(\core\event\course_reset_ended $event): void {
+        $options = (array) ($event->other['reset_options'] ?? []);
+        // Moodle fills the event before it works out how far the dates move.
+        $start = (int) ($options['reset_start_date'] ?? 0);
+        $shift = $start ? $start - (int) ($options['reset_start_date_old'] ?? $start) : 0;
+        life::reset_course((int) $event->courseid, !empty($options['reset_quiz_user_overrides']), $shift);
+    }
+
+    /**
+     * An account was deleted.
+     *
+     * @param \core\event\user_deleted $event the event
+     */
+    public static function user_deleted(\core\event\user_deleted $event): void {
+        life::delete_person((int) $event->objectid);
+    }
 }

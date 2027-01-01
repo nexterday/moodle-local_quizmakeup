@@ -159,7 +159,7 @@ final class case_card implements \core\output\named_templatable, \core\output\re
         return [
             'text' => get_string($key, 'local_quizmakeup', util::date((int) $case->docdue)), 'ismissing' => $ismissing,
             'files' => $canview ? documents::get_links($this->access, $case) : [],
-            'canseen' => $changes && $ismissing, 'canagain' => $changes && $case->docstate === documents::HERE,
+            'canseen' => $changes && $ismissing, 'canagain' => $changes && in_array($case->docstate, documents::PAST, true),
         ];
     }
 
@@ -209,7 +209,11 @@ final class case_card implements \core\output\named_templatable, \core\output\re
               ORDER BY l.id";
         return array_values(array_map(fn(\stdClass $row): array => [
             'date' => util::date((int) $row->timecreated),
-            'who' => $row->userid ? fullname($row) : get_string('bythesite', 'local_quizmakeup'),
+            'who' => match (true) {
+                (int) $row->userid === 0 => get_string('bythesite', 'local_quizmakeup'),
+                $row->firstname === null => get_string('byunknown', 'local_quizmakeup'),
+                default => fullname($row),
+            },
             'what' => get_string('log_' . $row->action, 'local_quizmakeup'),
         ], $DB->get_records_sql($sql, [$this->case->id])));
     }

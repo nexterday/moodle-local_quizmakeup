@@ -34,4 +34,12 @@ $observers = [
         'eventname' => '\core\event\course_content_deleted',
         'callback' => '\local_quizmakeup\observer::course_content_deleted',
     ],
+    [
+        'eventname' => '\core\event\course_reset_ended',
+        'callback' => '\local_quizmakeup\observer::course_reset',
+    ],
+    [
+        'eventname' => '\core\event\user_deleted',
+        'callback' => '\local_quizmakeup\observer::user_deleted',
+    ],
 ];
