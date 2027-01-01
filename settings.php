@@ -33,3 +33,12 @@ if ($hassiteconfig) {
         \local_quizmakeup\local\admin_settings::add($settings);
     }
 }
+
+if (get_config('local_quizmakeup', 'enabled')) {
+    $ADMIN->add('reports', new admin_externalpage(
+        'local_quizmakeup_office',
+        new lang_string('office', 'local_quizmakeup'),
+        new moodle_url('/local/quizmakeup/office.php', ['category' => 0]),
+        \local_quizmakeup\local\overview::RIGHT
+    ));
+}

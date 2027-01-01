@@ -73,9 +73,6 @@ final class provider implements \core_privacy\local\metadata\provider {
             'timeundone' => 'privacy:metadata:grant:timeundone',
             'undoneby' => 'privacy:metadata:grant:undoneby',
         ], 'privacy:metadata:grant');
-        $collection->add_database_table('local_quizmakeup_rule', [
-            'usermodified' => 'privacy:metadata:rule:usermodified',
-        ], 'privacy:metadata:rule');
         $collection->add_database_table('local_quizmakeup_log', [
             'userid' => 'privacy:metadata:log:userid',
             'relateduserid' => 'privacy:metadata:log:relateduserid',

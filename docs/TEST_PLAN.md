@@ -112,3 +112,19 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 - [ ] **TP-101 Requests that wait.** After three days each teacher gets one message with the number, not one per request.
 - [ ] **TP-102 Deletion.** Set the three times under *Deletion* to 1, 2 and 3 days. Documents, reasons and requests disappear one after the other, the date in the quiz stays.
 
+## Without a person (automatic: `rules_test.php`)
+
+- [ ] **TP-110 Granted at once.** In *Final exam: optics*, ten days ahead and with nothing shown to students after it closes, switch on *Grant some requests automatically*. Elif asks because of another exam and reads the new date on the same page. The teacher finds *A rule granted a date* under *What has happened* and can undo it.
+- [ ] **TP-111 The second request.** Elif asks in another quiz of the course. It waits. Withdrawing the first one does not change that.
+- [ ] **TP-112 Left to people.** One by one: a missing document, two steps, another quiz at the suggested time, all places taken, answers shown after the quiz has closed. Each request waits.
+
+## Overview (automatic: `overview_test.php`)
+
+- [ ] **TP-120 Category.** As manager of a category open *Makeup requests: overview* in its menu. Courses are ordered by the oldest request. Choose a course, then *7 days or longer*.
+- [ ] **TP-121 Not everybody.** Take the right to see all groups away in one course. That course disappears, and a line says that one is left out.
+- [ ] **TP-122 The file.** Download the CSV and open it in a spreadsheet. No reason anywhere, a quiz named `=1+1` stays text. The log has an entry with the number of requests.
+- [ ] **TP-123 Refused.** Teacher and student open `office.php` by address and read that the permission is missing.
+
+## Presets of the site
+
+- [ ] **TP-130 Saved and used.** As administrator save the settings of a quiz as *Lab exam*. A teacher chooses it in another quiz, sees no *Delete*, and saves. Delete the preset: both quizzes keep their settings.

@@ -39,6 +39,7 @@ final class setup_form extends \moodleform {
     private const GROUPS = [
         'asking' => ['studentform', 'askahead', 'askafter', 'later', 'instructions'],
         'deciding' => ['twosteps', 'documents', 'docdays', 'freetext', 'maxrequests', 'settimelimit', 'setattempt', 'suggestdays'],
+        'rule' => ['autogrant', 'autoahead', 'autolimit', 'autodays'],
         'reminders' => ['remindhours', 'staffdays'],
     ];
 
@@ -60,6 +61,13 @@ final class setup_form extends \moodleform {
         }
         foreach (['askahead', 'askafter', 'later', 'instructions'] as $name) {
             $form->hideIf($name, 'studentform', 'eq', 0);
+        }
+        foreach (['autoahead', 'autolimit', 'autodays'] as $name) {
+            $form->hideIf($name, 'autogrant', 'eq', 0);
+        }
+        // With two steps somebody always looks at the reason first.
+        foreach (self::GROUPS['rule'] as $name) {
+            $form->hideIf($name, 'twosteps', 'eq', 1);
         }
         $form->hideIf('docdays', 'documents', 'eq', settings::DOC_NONE);
         $this->add_action_buttons(false);

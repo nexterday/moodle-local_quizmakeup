@@ -23,3 +23,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - List of a sitting: who is expected, who has begun the quiz, who came. Whoever did not come goes back to those who decide.
 - Reminders before the new date, for a missing document, and for staff when requests wait.
 - Documents, reasons and whole requests are deleted after times that the site sets.
+- Automatic grants for simple requests, off by default: asked before the date, first request in the course, a new date that is near. Everything that would show a note to staff still waits for a person.
+- Overview of all courses of a category or the site, by course and by age, with a CSV file. Reasons are never part of it.
+- Administrators can save the settings of a quiz as a preset for the whole site.

@@ -37,7 +37,7 @@ final class warnings {
      * @param access $access the quiz
      * @param int|null $userid the student, null for many at once
      * @param array $values what is going to be granted
-     * @return array text and url (empty for none) for each
+     * @return array name, text and url (empty for none) for each
      */
     public static function get(access $access, ?int $userid, array $values): array {
         $close = (int) ($values['timeclose'] ?? 0);
@@ -55,7 +55,7 @@ final class warnings {
         }
         $canedit = has_capability('mod/quiz:manage', $access->context());
         return array_map(fn(array $entry): array => [
-            'text' => get_string('warning_' . $entry[0], 'local_quizmakeup'),
+            'name' => $entry[0], 'text' => get_string('warning_' . $entry[0], 'local_quizmakeup'),
             'url' => $canedit ? (new \moodle_url($entry[1], $entry[2]))->out(false) : '',
             'link' => get_string('warning_' . $entry[0] . '_link', 'local_quizmakeup'),
         ], $list);

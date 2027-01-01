@@ -1,0 +1,135 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_quizmakeup/office
+
+    Requests of many courses, for an office.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "select": "",
+        "tabs": [
+            {
+                "url": "https://example.com/open",
+                "label": "Waiting (2)",
+                "active": true
+            }
+        ],
+        "ages": [
+            {
+                "url": "https://example.com/7",
+                "label": "7 days or longer",
+                "active": false
+            }
+        ],
+        "hassummary": true,
+        "summary": [
+            {
+                "name": "Physics 101",
+                "url": "https://example.com/course",
+                "open": 2,
+                "age": "4 days",
+                "granted": 3,
+                "closed": 1
+            }
+        ],
+        "course": "",
+        "all": "https://example.com/all",
+        "download": "https://example.com/csv",
+        "hidden": "",
+        "empty": "Nobody waits.",
+        "hasrows": true,
+        "rows": [
+            {
+                "name": "Mia Keller",
+                "url": "https://example.com/case",
+                "course": "Physics 101",
+                "quiz": "Midterm",
+                "age": "4 days",
+                "state": "Waiting",
+                "date": "Friday, 1 January 2027, 10:00"
+            }
+        ],
+        "datelabel": "Sent",
+        "paging": ""
+    }
+}}
+<div class="quizmakeup">
+    {{#select}}<div class="mb-3">{{{select}}}</div>{{/select}}
+    {{#hidden}}<div class="alert alert-info">{{hidden}}</div>{{/hidden}}
+    {{#hassummary}}
+    <h3>{{#str}}office_courses, local_quizmakeup{{/str}}</h3>
+    <table class="table quizmakeup-table">
+        <caption class="visually-hidden">{{#str}}office_courses, local_quizmakeup{{/str}}</caption>
+        <thead><tr>
+            <th scope="col">{{#str}}col_course, local_quizmakeup{{/str}}</th>
+            <th scope="col">{{#str}}col_waiting, local_quizmakeup{{/str}}</th>
+            <th scope="col">{{#str}}col_oldest, local_quizmakeup{{/str}}</th>
+            <th scope="col">{{#str}}col_granted, local_quizmakeup{{/str}}</th>
+            <th scope="col">{{#str}}col_closed, local_quizmakeup{{/str}}</th>
+        </tr></thead>
+        <tbody>
+            {{#summary}}<tr>
+                <th scope="row"><a href="{{url}}">{{name}}</a></th>
+                <td data-label="{{#str}}col_waiting, local_quizmakeup{{/str}}">{{open}}</td>
+                <td data-label="{{#str}}col_oldest, local_quizmakeup{{/str}}">{{age}}</td>
+                <td data-label="{{#str}}col_granted, local_quizmakeup{{/str}}">{{granted}}</td>
+                <td data-label="{{#str}}col_closed, local_quizmakeup{{/str}}">{{closed}}</td>
+            </tr>{{/summary}}
+        </tbody>
+    </table>
+    {{/hassummary}}
+    <h3>{{#course}}{{course}}{{/course}}{{^course}}{{#str}}requests, local_quizmakeup{{/str}}{{/course}}</h3>
+    {{#course}}<p><a href="{{all}}">{{#str}}office_allcourses, local_quizmakeup{{/str}}</a></p>{{/course}}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <ul class="quizmakeup-filter list-unstyled d-flex flex-wrap gap-3 mb-0">
+            {{#tabs}}<li><a href="{{url}}"{{#active}} class="fw-bold" aria-current="true"{{/active}}>{{label}}</a></li>{{/tabs}}
+        </ul>
+        {{#download}}<a href="{{download}}" class="btn btn-outline-secondary">{{#str}}office_download, local_quizmakeup{{/str}}</a>{{/download}}
+    </div>
+    <ul class="quizmakeup-filter list-unstyled d-flex flex-wrap gap-3 mb-3">
+        {{#ages}}<li><a href="{{url}}"{{#active}} class="fw-bold" aria-current="true"{{/active}}>{{label}}</a></li>{{/ages}}
+    </ul>
+    {{^hasrows}}<div class="alert alert-info">{{empty}}</div>{{/hasrows}}
+    {{#hasrows}}
+    <table class="table quizmakeup-table">
+        <caption class="visually-hidden">{{#str}}requests, local_quizmakeup{{/str}}</caption>
+        <thead><tr>
+            <th scope="col">{{#str}}student, local_quizmakeup{{/str}}</th>
+            <th scope="col">{{#str}}col_course, local_quizmakeup{{/str}}</th>
+            <th scope="col">{{#str}}col_quiz, local_quizmakeup{{/str}}</th>
+            <th scope="col">{{datelabel}}</th>
+            <th scope="col">{{#str}}col_age, local_quizmakeup{{/str}}</th>
+            <th scope="col">{{#str}}col_state, local_quizmakeup{{/str}}</th>
+        </tr></thead>
+        <tbody>
+            {{#rows}}<tr>
+                <th scope="row">{{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}</th>
+                <td data-label="{{#str}}col_course, local_quizmakeup{{/str}}">{{course}}</td>
+                <td data-label="{{#str}}col_quiz, local_quizmakeup{{/str}}">{{quiz}}</td>
+                <td data-label="{{datelabel}}">{{date}}</td>
+                <td data-label="{{#str}}col_age, local_quizmakeup{{/str}}">{{age}}</td>
+                <td data-label="{{#str}}col_state, local_quizmakeup{{/str}}">{{state}}</td>
+            </tr>{{/rows}}
+        </tbody>
+    </table>
+    {{{paging}}}
+    {{/hasrows}}
+</div>
