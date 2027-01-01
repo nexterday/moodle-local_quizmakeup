@@ -2,7 +2,9 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## 1.0.0 - 2027-01-02
+
+First release, for Moodle 5.0 to 5.3.
 
 ### Added
 - Settings per quiz with three presets, defaults and locks for the site, and the choice which quizzes take part.
@@ -15,8 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sittings with time, room and places. The next one that fits is suggested, and the last place is given only once. A moved sitting moves the quiz of everybody who is expected.
 - Extra time of a person is added to each new date.
 - Hints on the card: another quiz or deadline at the same time, a hidden quiz, questions that others know already, and review options that show them too early.
-- Undo for single dates and for a whole list, as long as the person has not begun.
-- The same new date for many people, with a preview of each change. The work runs in the background and can be interrupted.
+- Undo for single dates and for a whole list, as long as the person has not begun. After a whole list is undone, only those who had asked themselves wait again.
+- The same new date for many people, with a preview of each change that also counts the free places. The work runs in the background and can be interrupted.
 - Staff can open a case for somebody who has called.
 - Hooks for other plugins: `request_changed` and `collect_sittings`.
 - Documents: none, shown in person or uploaded. Only the student and those who decide can open them, always as a download. Staff can ask for one again.

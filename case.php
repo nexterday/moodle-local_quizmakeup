@@ -32,7 +32,6 @@ use local_quizmakeup\local\clashes;
 use local_quizmakeup\local\desk;
 use local_quizmakeup\local\eligibility;
 use local_quizmakeup\local\grants;
-use local_quizmakeup\local\override_writer;
 use local_quizmakeup\local\page;
 use local_quizmakeup\local\sittings;
 use local_quizmakeup\local\suggestion;
@@ -84,7 +83,7 @@ $unfold = false;
 if ($desk->get_right($case) === 'decide' && in_array($case->state, grants::grantable($access), true) && $access->can('decide')) {
     $custom = ['access' => $access, 'kind' => $case->kind];
     $form = new date_form($url->out(false), $custom, 'post', '', ['class' => 'quizmakeup-form']);
-    $times = (new override_writer((int) $access->quiz->id))->get_effective($userid);
+    $times = $access->overrides()->get_effective($userid);
     $start = $case->state === cases::GRANTED ? [] : suggestion::get($access, $case);
     $start = array_filter($start, fn($value): bool => $value !== null) + $times;
     // An own date begins with what is suggested. The sittings are in the list above it.

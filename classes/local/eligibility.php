@@ -76,7 +76,7 @@ final class eligibility {
      */
     public static function for_student(access $access, int $userid): self {
         global $DB;
-        $times = (new override_writer((int) $access->quiz->id))->get_effective($userid);
+        $times = $access->overrides()->get_effective($userid);
         $settings = $access->settings();
         $no = fn(string $why): self => new self(null, 0, $why, $times);
         if (!$access->is_on() || !$settings->is_on('studentform') || !$access->can_request($userid)) {

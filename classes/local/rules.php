@@ -88,7 +88,7 @@ final class rules {
      */
     private static function is_safe(access $access, \stdClass $case, array $values): bool {
         $userid = (int) $case->userid;
-        $times = (new override_writer((int) $access->quiz->id))->get_effective($userid);
+        $times = $access->overrides()->get_effective($userid);
         $islater = $case->kind === eligibility::LATER;
         $latest = $times['timeclose'] + $access->settings()->get('autodays') * DAYSECS;
         // With sittings in use, a date without a place would be one that nobody supervises.

@@ -41,7 +41,7 @@ final class suggestion {
      */
     public static function get(access $access, \stdClass $case): array {
         $userid = (int) $case->userid;
-        $writer = new override_writer((int) $access->quiz->id);
+        $writer = $access->overrides();
         $times = $writer->get_effective($userid);
         $attempts = self::get_attempts($access, $userid, $times);
         $days = (int) $access->settings()->get('suggestdays');
@@ -93,7 +93,7 @@ final class suggestion {
         $params = ['quizid' => $access->quiz->id, 'userid' => $userid, 'timeundone' => null];
         $grants = $DB->get_records('local_quizmakeup_grant', $params, 'id', 'id, valuesbefore', 0, 1);
         $before = $grants ? (array) json_decode((string) reset($grants)->valuesbefore, true) : null;
-        return (new override_writer((int) $access->quiz->id))->get_extra_window($userid, $before);
+        return $access->overrides()->get_extra_window($userid, $before);
     }
 
     /**

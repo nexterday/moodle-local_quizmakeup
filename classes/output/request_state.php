@@ -28,7 +28,6 @@ namespace local_quizmakeup\output;
 use local_quizmakeup\local\access;
 use local_quizmakeup\local\cases;
 use local_quizmakeup\local\documents;
-use local_quizmakeup\local\override_writer;
 use local_quizmakeup\local\reasons;
 use local_quizmakeup\local\settings;
 use local_quizmakeup\local\sittings;
@@ -65,10 +64,13 @@ final class request_state implements \core\output\named_templatable, \core\outpu
     public function get_summary(): array {
         $case = $this->cases[0];
         $state = $case->misses && in_array($case->state, cases::OPEN, true) ? 'absent' : $case->state;
+        if ($state === cases::WITHDRAWN && (int) $case->openedby !== (int) $case->userid) {
+            $state = 'takenback';
+        }
         $a = ['sent' => util::date((int) $case->timecreated), 'decided' => util::date((int) $case->timedecided), 'date' => ''];
         if ($state === cases::GRANTED) {
             // What applies now, not what was granted: somebody may have changed it by hand since.
-            $times = (new override_writer((int) $this->access->quiz->id))->get_effective((int) $case->userid);
+            $times = $this->access->overrides()->get_effective((int) $case->userid);
             $a['date'] = util::range($times['timeopen'], $times['timeclose']);
             if ($times['timeclose'] && $times['timeclose'] <= util::now()) {
                 $state = 'over';

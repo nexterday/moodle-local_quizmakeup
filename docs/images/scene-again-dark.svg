@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. On Thursday the supervisor notes who came: Mia and Omar did, Lea did not. Her request goes back to those who decide and says that she has missed a new date once. There is no second date until somebody has decided.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="140" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 on the day</text>
+<text x="32" y="82" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Mia</text>
+<text x="112" y="82" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">came</text>
+<path d="M32 92H258" fill="none" stroke="#6e7681" stroke-width="1.6" stroke-dasharray="2 6"/>
+<text x="32" y="114" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Omar</text>
+<text x="112" y="114" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">came</text>
+<path d="M32 124H258" fill="none" stroke="#6e7681" stroke-width="1.6" stroke-dasharray="2 6"/>
+<text x="32" y="146" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Lea</text>
+<text x="112" y="146" font-size="14" font-weight="700" fill="#ff9b8f" text-anchor="start" xml:space="preserve">did not come</text>
+<path d="M32 156H258" fill="none" stroke="#6e7681" stroke-width="1.6" stroke-dasharray="2 6"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The supervisor notes</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">who was there.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="191" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 back to waiting</text>
+<rect x="328" y="56" width="244" height="120" rx="5" fill="none" stroke="#6e7681" stroke-width="2"/>
+<text x="342" y="84" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Lea</text>
+<text x="342" y="108" font-size="14" font-weight="700" fill="#ff9b8f" text-anchor="start" xml:space="preserve">Did not come: 1</text>
+<text x="342" y="132" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">waits for a decision</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The teacher sees it on</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">the card.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="201" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 a person decides</text>
+<rect x="644" y="92" width="40" height="44" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<text x="664.0" y="119.0" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">Mo</text>
+<rect x="690" y="92" width="40" height="44" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<text x="710.0" y="119.0" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">Tu</text>
+<rect x="736" y="92" width="40" height="44" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<text x="756.0" y="119.0" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">We</text>
+<rect x="782" y="92" width="40" height="44" rx="4" fill="none" stroke="#ff9b8f" stroke-width="2"/>
+<text x="802.0" y="119.0" font-size="14" font-weight="700" fill="#ff9b8f" text-anchor="middle" xml:space="preserve">Th</text>
+<rect x="828" y="92" width="40" height="44" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<text x="848.0" y="119.0" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">Fr</text>
+<text x="644" y="164" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">no date yet</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">No second date comes</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">by itself.</text>
+</g>
+</svg>
