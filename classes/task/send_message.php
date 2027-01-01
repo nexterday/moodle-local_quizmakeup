@@ -36,7 +36,15 @@ final class send_message extends \core\task\adhoc_task {
     /** @var array type of the message => states of the request in which it is sent */
     private const TYPES = [
         'sent' => cases::OPEN,
+        'checked' => [cases::CHECKED],
+        'granted' => [cases::GRANTED],
+        'moved' => [cases::GRANTED],
+        'declined' => [cases::DECLINED],
+        'undone' => cases::OPEN,
     ];
+
+    /** @var string[] messages for staff, all others are for the student */
+    private const STAFF = ['sent', 'checked'];
 
     #[\Override]
     public function execute() {
@@ -52,8 +60,13 @@ final class send_message extends \core\task\adhoc_task {
             return;
         }
         try {
-            foreach (messages::get_staff($access, $case) as $user) {
-                messages::send($access, $case, 'sent', $user, 'staff');
+            if (in_array($data->type, self::STAFF, true)) {
+                foreach (messages::get_staff($access, $case) as $user) {
+                    messages::send($access, $case, $data->type, $user, 'staff');
+                }
+            } else if ($access->is_student((int) $case->userid)) {
+                $user = \core_user::get_user($case->userid, '*', MUST_EXIST);
+                messages::send($access, $case, $data->type, $user, 'decision');
             }
         } finally {
             \core\cron::setup_user();

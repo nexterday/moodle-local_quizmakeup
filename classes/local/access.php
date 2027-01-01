@@ -178,6 +178,41 @@ final class access {
     }
 
     /**
+     * Whether somebody works on requests here, in any step.
+     *
+     * @return bool
+     */
+    public function is_staff(): bool {
+        return $this->can('decide') || $this->can('checkreason');
+    }
+
+    /**
+     * Stops when somebody does not work on requests here.
+     */
+    public function require_staff(): void {
+        if (!$this->is_staff()) {
+            $this->require('decide');
+        }
+    }
+
+    /**
+     * Students the present person may see, in the order of their names.
+     *
+     * @param int $groupid only this group, 0 for all
+     * @return \stdClass[] users with id and the fields of the name
+     */
+    public function get_students(int $groupid = 0): array {
+        global $DB;
+        $context = \context_course::instance($this->course->id);
+        [$where, $params] = $this->get_people_sql('u.id');
+        [$enrolled, $more] = get_enrolled_sql($context, 'mod/quiz:attempt', $groupid, true);
+        [$sort, $sortparams] = users_order_by_sql('u');
+        $names = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;
+        $sql = "SELECT u.id, $names FROM {user} u JOIN ($enrolled) e ON e.id = u.id WHERE $where ORDER BY $sort";
+        return $DB->get_records_sql($sql, $params + $more + $sortparams);
+    }
+
+    /**
      * Groups whose members a person may see.
      *
      * @param int|null $userid the person who looks, the present one if left out

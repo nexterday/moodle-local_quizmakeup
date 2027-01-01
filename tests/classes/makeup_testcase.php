@@ -48,6 +48,8 @@ abstract class makeup_testcase extends \advanced_testcase {
         parent::setUp();
         require_once($CFG->dirroot . '/mod/quiz/locallib.php');
         $this->resetAfterTest();
+        // Refused changes roll back, which would end the transaction that PHPUnit puts around each test.
+        $this->preventResetByRollback();
         $this->setAdminUser();
         $this->clock = $this->mock_clock_with_frozen(self::NOW);
         set_config('enabled', 1, 'local_quizmakeup');
@@ -109,6 +111,32 @@ abstract class makeup_testcase extends \advanced_testcase {
     }
 
     /**
+     * Runs something that has to stop, and gives back why.
+     *
+     * @param callable $work what to do
+     * @return string code of the error, empty when it did not stop
+     */
+    protected function get_error(callable $work): string {
+        try {
+            $work();
+        } catch (\moodle_exception $e) {
+            return $e->errorcode;
+        }
+        return '';
+    }
+
+    /**
+     * Id of a role.
+     *
+     * @param string $name short name
+     * @return int
+     */
+    protected function get_role(string $name): int {
+        global $DB;
+        return (int) $DB->get_field('role', 'id', ['shortname' => $name], MUST_EXIST);
+    }
+
+    /**
      * Creates an exception in the quiz, as the form of Moodle does.
      *
      * @param \stdClass $quiz the quiz
@@ -145,6 +173,8 @@ abstract class makeup_testcase extends \advanced_testcase {
         $this->setUser($user);
         $settings = \mod_quiz\quiz_settings::create($quiz->id, $user->id);
         $attempt = quiz_prepare_and_start_new_attempt($settings, 1, null);
+        // The quiz uses the real time here, not the one of the test.
+        $DB->set_field('quiz_attempts', 'timestart', \local_quizmakeup\local\util::now(), ['id' => $attempt->id]);
         if ($finish) {
             \mod_quiz\quiz_attempt::create($attempt->id)->process_submit(self::NOW, false);
             \mod_quiz\quiz_attempt::create($attempt->id)->process_grade_submission(self::NOW);

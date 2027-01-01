@@ -88,15 +88,68 @@ final class messages {
             'course' => format_string($access->course->fullname, true, $options),
             'name' => fullname($student, $provider === 'staff'),
             'date' => util::range($times['timeopen'], $times['timeclose']),
+            'room' => self::get_room($case),
             'due' => $case->docdue ? util::date((int) $case->docdue) : '',
         ];
+        $subject = get_string("message_{$type}_subject", 'local_quizmakeup', $a);
+        $text = get_string("message_$type", 'local_quizmakeup', $a);
+        self::post($provider, $user, (int) $access->course->id, $subject, $text, $url);
+    }
+
+    /**
+     * Tells somebody that a group of grants is done.
+     *
+     * @param access $access the quiz
+     * @param string $batch name of the group of grants
+     * @param int $done number of people
+     * @param int $failed number of people for whom it was not possible
+     * @param int $userid who has started it
+     * @param bool $isundo whether the grants were taken back
+     */
+    public static function send_batch(access $access, string $batch, int $done, int $failed, int $userid, bool $isundo): void {
+        $name = format_string($access->quiz->name, true, ['context' => $access->context(), 'escape' => false]);
+        $key = $isundo ? 'message_batchundone' : 'message_batch';
+        $text = get_string($key, 'local_quizmakeup', ['quiz' => $name, 'done' => $done, 'failed' => $failed]);
+        $url = page::url('bulk', (int) $access->cm->id, ['batch' => $batch]);
+        self::post('staff', \core_user::get_user($userid, '*', MUST_EXIST), (int) $access->course->id, $text, $text, $url);
+    }
+
+    /**
+     * The room of the new date, as the end of a sentence.
+     *
+     * @param \stdClass $case the request
+     * @return string empty without a room
+     */
+    private static function get_room(\stdClass $case): string {
+        global $DB;
+        $room = $case->sittingid ? (string) $DB->get_field('local_quizmakeup_sitting', 'room', ['id' => $case->sittingid]) : '';
+        return $room === '' ? '' : get_string('message_room', 'local_quizmakeup', $room);
+    }
+
+    /**
+     * Hands a message over to Moodle.
+     *
+     * @param string $provider name of the message type
+     * @param \stdClass $user who gets it
+     * @param int $courseid the course
+     * @param string $subject subject, plain text
+     * @param string $text what it says, plain text
+     * @param \moodle_url $url where it leads
+     */
+    private static function post(
+        string $provider,
+        \stdClass $user,
+        int $courseid,
+        string $subject,
+        string $text,
+        \moodle_url $url
+    ): void {
         $message = new \core\message\message();
         $message->component = 'local_quizmakeup';
         $message->name = $provider;
         $message->userfrom = \core_user::get_noreply_user();
         $message->userto = $user;
-        $message->subject = get_string("message_{$type}_subject", 'local_quizmakeup', $a);
-        $text = get_string("message_$type", 'local_quizmakeup', $a);
+        $message->subject = $subject;
         $message->fullmessage = $text . "\n\n" . $url->out(false);
         $message->fullmessageformat = FORMAT_PLAIN;
         // The names come from people. In HTML they have to be escaped.
@@ -106,7 +159,7 @@ final class messages {
         $message->notification = 1;
         $message->contexturl = $url->out(false);
         $message->contexturlname = get_string('pluginname', 'local_quizmakeup');
-        $message->courseid = $access->course->id;
+        $message->courseid = $courseid;
         message_send($message);
     }
 }

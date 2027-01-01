@@ -26,6 +26,7 @@
 namespace local_quizmakeup\output;
 
 use local_quizmakeup\local\access;
+use local_quizmakeup\local\case_list;
 use local_quizmakeup\local\cases;
 use local_quizmakeup\local\eligibility;
 use local_quizmakeup\local\page;
@@ -65,14 +66,21 @@ final class quiz_card implements \core\output\named_templatable, \core\output\re
         if ($this->access->can_request((int) $USER->id)) {
             return $this->get_student_card((int) $USER->id);
         }
+        $link = fn(string $name, string $label, bool $ismain): array => [
+            'url' => page::url($name, (int) $this->access->cm->id)->out(false),
+            'label' => get_string($label, 'local_quizmakeup'), 'main' => $ismain,
+        ];
         $links = [];
-        if ($this->access->can('managesittings')) {
-            $links[] = [
-                'url' => page::url('setup', (int) $this->access->cm->id)->out(false), 'label' => get_string('settings'),
-                'main' => false,
-            ];
+        $text = get_string('card_staff', 'local_quizmakeup');
+        if ($this->access->is_staff()) {
+            $count = (new case_list($this->access))->count_mine();
+            $text = get_string($count ? 'card_staff_waiting' : 'card_staff_none', 'local_quizmakeup', $count);
+            $links[] = $link('cases', 'card_staff_link', (bool) $count);
         }
-        return $links ? ['text' => get_string('card_staff', 'local_quizmakeup'), 'links' => $links] : [];
+        if ($this->access->can('managesittings')) {
+            $links[] = $link('setup', 'nav_setup', false);
+        }
+        return $links ? ['text' => $text, 'links' => $links] : [];
     }
 
     /**

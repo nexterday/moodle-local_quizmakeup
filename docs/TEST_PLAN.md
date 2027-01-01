@@ -66,3 +66,26 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 - [ ] **TP-38 Last day.** Set "Days to ask after a missed quiz" to 1. Two days after the quiz there is no box, and the address of the form says that the time is over.
 - [ ] **TP-39 Not for others.** Alex, Sam and a guest open the address of the form: "no permission".
 - [ ] **TP-40 Own list of reasons.** Enter `Illness & accident` and `Military service` in the site settings. The form shows these two. Empty the list: older requests keep their reason.
+
+## Deciding (automatic: `grants_test.php`, `sittings_test.php`)
+
+- [ ] **TP-50 One click.** Mia has missed the quiz and asked. As teacher open *Makeup requests* > *Decide the next one*, then *Grant this date*. The next waiting request opens. Mia sees the new date above the quiz and in a message.
+- [ ] **TP-51 Two teachers.** Open the same request in two browsers. Grant in the first, decline in the second. The second is told that something has changed, and the date stays.
+- [ ] **TP-52 Extra time.** Noah has an override with 15 minutes more time. Grant him a sitting from 9:00 to 10:30. The quiz is open for him until 10:45, and his time limit stays.
+- [ ] **TP-53 Same time.** Create another quiz at the time of the suggested date. The card names it with its course. In a course the teacher cannot open, only "Another quiz or deadline" appears. An own date at that time has to be saved twice.
+- [ ] **TP-54 Last place.** A sitting with one place, two requests, two browsers. Only one gets it, the other is told that no place is free.
+- [ ] **TP-55 Move a sitting.** Change time and room of a sitting with two people. After the next cron run both have the new time in the quiz, and a message with the new room.
+- [ ] **TP-56 Decline.** Without a text nothing is sent. With `Ask the office, p<0.05` the student reads exactly this.
+- [ ] **TP-57 Undo.** Undo a grant: the quiz shows the old dates, and the request waits. After the student has begun there is no undo.
+- [ ] **TP-58 Two steps.** Switch on *Reason and date in two steps*. The teacher without the right for reasons waits, the office accepts the reason, then the teacher grants.
+- [ ] **TP-59 Refused.** As tutor and as student open `cases.php`, `case.php`, `new.php`, `bulk.php` and `sittings.php` by address. Each says that the permission is missing.
+- [ ] **TP-60 Groups.** With separate groups a tutor who may decide sees only requests of the own group, also by address. A tutor in no group is told why the list is empty.
+- [ ] **TP-61 Summer time.** A quiz on Friday at 9:00 before the clocks change. The suggested date a week later is at 9:00 too.
+
+## Many at once (automatic: `bulk_test.php`)
+
+- [ ] **TP-70 Bus strike.** *Many at once* for everybody who has missed the quiz. The preview shows each person with the old and the new date. After the next cron run each has one grant, and the teacher gets one message.
+- [ ] **TP-71 Stopped in the middle.** Stop cron during the work and start it again. Nobody has two grants.
+- [ ] **TP-72 Undo all.** Undo the list after one person has begun. Everybody else has the old dates, this person keeps the new one.
+- [ ] **TP-73 Right lost.** Take the role away between the confirmation and the next cron run. Nothing is granted.
+- [ ] **TP-74 No reason chosen.** The form is not sent before a reason is chosen.

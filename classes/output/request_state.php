@@ -29,6 +29,7 @@ use local_quizmakeup\local\access;
 use local_quizmakeup\local\cases;
 use local_quizmakeup\local\override_writer;
 use local_quizmakeup\local\reasons;
+use local_quizmakeup\local\sittings;
 use local_quizmakeup\local\util;
 
 /**
@@ -87,6 +88,8 @@ final class request_state implements \core\output\named_templatable, \core\outpu
      */
     public function export_for_template(\renderer_base $output): array {
         $case = $this->cases[0];
+        $sitting = $case->state === cases::GRANTED && $case->sittingid
+            ? (sittings::get_all((int) $case->quizid)[$case->sittingid] ?? null) : null;
         $earlier = array_map(fn(\stdClass $old): array => [
             'date' => util::date((int) $old->timecreated),
             'state' => get_string('state_' . $old->state . '_short', 'local_quizmakeup'),
@@ -95,6 +98,8 @@ final class request_state implements \core\output\named_templatable, \core\outpu
             'reason' => reasons::label($case->reason),
             'reasontext' => (string) $case->reasontext,
             'wanted' => $case->wanted ? util::date((int) $case->wanted) : '',
+            'room' => (string) ($sitting->room ?? ''),
+            'note' => (string) ($sitting->note ?? ''),
             'answer' => (string) $case->answer,
             'openedbystaff' => (int) $case->openedby !== (int) $case->userid,
             'hasearlier' => (bool) $earlier,

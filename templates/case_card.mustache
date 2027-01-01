@@ -1,0 +1,159 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_quizmakeup/case_card
+
+    One request with everything needed to decide.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "action": "https://example.com/case.php",
+        "id": 5,
+        "case": 7,
+        "revision": 1,
+        "sesskey": "abc",
+        "picture": "<span class='userinitials'>MK</span>",
+        "name": "Mia Keller",
+        "profile": "https://example.com/user",
+        "kind": "Missed the quiz",
+        "state": "Waiting",
+        "sent": "Friday, 1 January 2027, 10:00",
+        "canundo": false,
+        "cancheck": false,
+        "candecline": true,
+        "waits": false,
+        "dateform": "",
+        "dateformopen": false,
+        "answer": "",
+        "suggestion": {
+            "date": "Friday, 8 January 2027, 9:00 to 10:30",
+            "room": "HG F 1",
+            "issitting": true,
+            "fields": [
+                {
+                    "name": "timeopen",
+                    "value": 1799400000
+                }
+            ],
+            "problem": "",
+            "extra": "15 mins",
+            "attempts": 0,
+            "clashes": [
+                "Waves (PHY2): Friday, 9:00 to 10:00"
+            ],
+            "warnings": [
+                {
+                    "text": "Others know the questions.",
+                    "url": "https://example.com/edit",
+                    "link": "Questions of the quiz"
+                }
+            ]
+        },
+        "facts": [
+            {
+                "label": "Date of the quiz",
+                "value": "Wednesday, 30 December 2026, 9:00 to 10:30"
+            },
+            {
+                "label": "Reason",
+                "value": "I was ill"
+            }
+        ],
+        "history": [
+            {
+                "date": "Friday, 1 January 2027, 10:00",
+                "who": "Mia Keller",
+                "what": "sent the request"
+            }
+        ]
+    }
+}}
+<article class="quizmakeup-case border rounded" aria-labelledby="quizmakeup-case-name">
+    <header class="d-flex flex-wrap align-items-center gap-3 p-4">
+        <div class="quizmakeup-picture">{{{picture}}}</div>
+        <div class="flex-grow-1">
+            <h3 class="mb-1" id="quizmakeup-case-name"><a href="{{profile}}">{{name}}</a></h3>
+            <div>{{kind}}</div>
+        </div>
+        <div class="text-body-secondary"><strong>{{state}}</strong><br>{{#str}}sent_on, local_quizmakeup, {{sent}}{{/str}}</div>
+    </header>
+    <dl class="quizmakeup-facts quizmakeup-grid border-top p-4 mb-0">
+        {{#facts}}<div><dt>{{label}}</dt><dd class="quizmakeup-text">{{value}}</dd></div>{{/facts}}
+    </dl>
+    {{#answer}}<p class="quizmakeup-text border-top p-4 mb-0"><strong>{{#str}}answer, local_quizmakeup{{/str}}</strong> {{answer}}</p>{{/answer}}
+    {{#waits}}<p class="border-top p-4 mb-0">{{#str}}waits_other, local_quizmakeup{{/str}}</p>{{/waits}}
+    {{#cancheck}}
+    <form action="{{action}}" method="post" class="bg-body-secondary border-top p-4">
+        <p>{{#str}}check_intro, local_quizmakeup{{/str}}</p>
+        <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="case" value="{{case}}">
+        <input type="hidden" name="revision" value="{{revision}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <button type="submit" name="action" value="check" class="btn btn-primary">{{#str}}check, local_quizmakeup{{/str}}</button>
+    </form>
+    {{/cancheck}}
+    {{#suggestion}}
+    <form action="{{action}}" method="post" class="bg-body-secondary border-top p-4">
+        <p class="mb-1">{{#issitting}}{{#str}}suggested_sitting, local_quizmakeup{{/str}}{{/issitting}}{{^issitting}}{{#str}}suggested_date, local_quizmakeup{{/str}}{{/issitting}}</p>
+        <p class="quizmakeup-date mb-2">{{date}}{{#room}}, {{room}}{{/room}}</p>
+        <ul class="list-unstyled mb-3">
+            {{#extra}}<li>{{#str}}extra_included, local_quizmakeup, {{extra}}{{/str}}</li>{{/extra}}
+            {{#attempts}}<li>{{#str}}attempts_raised, local_quizmakeup, {{attempts}}{{/str}}</li>{{/attempts}}
+            {{#clashes}}<li><strong>{{#str}}clash, local_quizmakeup{{/str}}</strong> {{.}}</li>{{/clashes}}
+            {{#warnings}}<li><strong>{{#str}}mind, local_quizmakeup{{/str}}</strong> {{text}}{{#url}} <a href="{{url}}">{{link}}</a>{{/url}}</li>{{/warnings}}
+        </ul>
+        {{#problem}}<div class="alert alert-warning mb-0">{{problem}}</div>{{/problem}}
+        {{^problem}}
+        <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="case" value="{{case}}">
+        <input type="hidden" name="revision" value="{{revision}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#fields}}<input type="hidden" name="{{name}}" value="{{value}}">{{/fields}}
+        <button type="submit" name="action" value="grant" class="btn btn-primary btn-lg">{{#str}}grant, local_quizmakeup{{/str}}</button>
+        {{/problem}}
+    </form>
+    {{/suggestion}}
+    {{#dateform}}
+    <details class="border-top p-4"{{#dateformopen}} open{{/dateformopen}}>
+        <summary>{{#str}}grant_other, local_quizmakeup{{/str}}</summary>
+        <div class="mt-3">{{{dateform}}}</div>
+    </details>
+    {{/dateform}}
+    {{#candecline}}
+    <details class="border-top p-4">
+        <summary>{{#str}}decline, local_quizmakeup{{/str}}</summary>
+        <form action="{{action}}" method="post" class="mt-3">
+            <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="case" value="{{case}}">
+            <input type="hidden" name="revision" value="{{revision}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+            <label for="quizmakeup-answer">{{#str}}answer_label, local_quizmakeup{{/str}}</label>
+            <textarea id="quizmakeup-answer" name="answer" rows="3" maxlength="1000" required class="form-control mb-3"></textarea>
+            <button type="submit" name="action" value="decline" class="btn btn-outline-danger">{{#str}}decline_send, local_quizmakeup{{/str}}</button>
+        </form>
+    </details>
+    {{/candecline}}
+    {{#canundo}}
+    <form action="{{action}}" method="post" class="border-top p-4">
+        <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="case" value="{{case}}">
+        <input type="hidden" name="revision" value="{{revision}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <p>{{#str}}undo_intro, local_quizmakeup{{/str}}</p>
+        <button type="submit" name="action" value="undo" class="btn btn-outline-secondary">{{#str}}undo, local_quizmakeup{{/str}}</button>
+    </form>
+    {{/canundo}}
+    <details class="border-top p-4">
+        <summary>{{#str}}history, local_quizmakeup{{/str}}</summary>
+        <ul class="mt-3 mb-0">{{#history}}<li>{{date}}: {{who}} {{what}}</li>{{/history}}</ul>
+    </details>
+</article>

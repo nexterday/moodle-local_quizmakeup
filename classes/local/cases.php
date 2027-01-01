@@ -124,6 +124,7 @@ final class cases {
             return self::get($access, (int) $case->id);
         });
         \local_quizmakeup\event\request_sent::from_case($access, $case, $openedby)->trigger();
+        self::tell($access, $case, 'sent');
         return $case;
     }
 
@@ -137,7 +138,20 @@ final class cases {
     public static function withdraw(access $access, int $caseid): \stdClass {
         $case = self::change($access, $caseid, self::OPEN, 'withdrawn', fn(): array => ['state' => self::WITHDRAWN]);
         \local_quizmakeup\event\request_withdrawn::from_case($access, $case, (int) $case->userid)->trigger();
+        self::tell($access, $case, 'withdrawn');
         return $case;
+    }
+
+    /**
+     * Tells other systems about a change.
+     *
+     * @param access $access the quiz
+     * @param \stdClass $case the request
+     * @param string $action what has happened
+     */
+    public static function tell(access $access, \stdClass $case, string $action): void {
+        $hook = new \local_quizmakeup\hook\request_changed($access, (int) $case->id, (int) $case->userid, $action);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
     }
 
     /**

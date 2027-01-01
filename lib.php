@@ -40,8 +40,9 @@ function local_quizmakeup_extend_settings_navigation(settings_navigation $settin
     if (!$cm || $cm->modname !== 'quiz' || !$node) {
         return;
     }
-    if (has_all_capabilities(['local/quizmakeup:managesittings', 'mod/quiz:manageoverrides'], $context)) {
-        $url = new moodle_url('/local/quizmakeup/setup.php', ['id' => $cm->id]);
+    $works = has_any_capability(['local/quizmakeup:decide', 'local/quizmakeup:checkreason'], $context);
+    if ($works || has_all_capabilities(['local/quizmakeup:managesittings', 'mod/quiz:manageoverrides'], $context)) {
+        $url = new moodle_url('/local/quizmakeup/' . ($works ? 'cases' : 'setup') . '.php', ['id' => $cm->id]);
         $node->add(get_string('requests', 'local_quizmakeup'), $url, navigation_node::TYPE_SETTING, null, 'local_quizmakeup');
     }
 }
