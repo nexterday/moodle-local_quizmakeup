@@ -168,6 +168,16 @@ final class access {
     }
 
     /**
+     * Whether a student has the right to ask for a new date. Whether it is possible now is up to eligibility.
+     *
+     * @param int $userid the person
+     * @return bool
+     */
+    public function can_request(int $userid): bool {
+        return $this->is_student($userid) && has_capability('local/quizmakeup:request', $this->context(), $userid, false);
+    }
+
+    /**
      * Groups whose members a person may see.
      *
      * @param int|null $userid the person who looks, the present one if left out

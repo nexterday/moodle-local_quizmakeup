@@ -25,6 +25,7 @@
 
 namespace local_quizmakeup;
 
+use local_quizmakeup\local\cases;
 use local_quizmakeup\tests\makeup_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -33,6 +34,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  */
 #[CoversClass(\local_quizmakeup\hook_callbacks::class)]
 #[CoversClass(\local_quizmakeup\output\quiz_card::class)]
+#[CoversClass(\local_quizmakeup\output\request_state::class)]
 #[CoversClass(\local_quizmakeup\observer::class)]
 #[CoversClass(\local_quizmakeup\local\life::class)]
 final class hook_callbacks_test extends makeup_testcase {
@@ -73,14 +75,35 @@ final class hook_callbacks_test extends makeup_testcase {
     }
 
     /**
+     * What a student sees: how to ask, then the state, then how to ask again.
+     */
+    public function test_card_of_student(): void {
+        $quiz = $this->create_quiz();
+        $access = $this->switch_on($quiz);
+        $user = $this->create_person();
+        $this->setUser($user);
+        $this->assertStringContainsString('Missed this quiz?', $this->get_page($quiz));
+        $case = cases::open($access, (int) $user->id, 'missed', ['reason' => '@ill']);
+        $html = $this->get_page($quiz);
+        $this->assertStringContainsString('Your request is waiting', $html);
+        $this->assertStringNotContainsString('ill', strip_tags($html));
+        cases::withdraw($access, (int) $case->id);
+        $this->assertStringContainsString('Missed this quiz?', $this->get_page($quiz));
+        // Another student sees nothing of it, and after the last day there is no card at all.
+        $this->clock->bump(8 * DAYSECS);
+        $this->assertSame('<p>Earlier</p>', $this->get_page($quiz));
+    }
+
+    /**
      * Nothing stays behind when the quiz or the course goes.
      */
     public function test_deletion(): void {
         global $DB;
         $first = $this->create_quiz();
         $second = $this->create_quiz();
-        $this->switch_on($first);
-        $this->switch_on($second);
+        foreach ([$this->switch_on($first), $this->switch_on($second)] as $access) {
+            cases::open($access, (int) $this->create_person()->id, 'missed', ['reason' => '@else']);
+        }
         quiz_delete_instance($first->id);
         \core\event\course_module_deleted::create([
             'courseid' => $this->course->id, 'context' => \context_module::instance($first->cmid), 'objectid' => $first->cmid,
@@ -88,6 +111,8 @@ final class hook_callbacks_test extends makeup_testcase {
         ])->trigger();
         $this->assertEquals([$second->id], $DB->get_fieldset_select('local_quizmakeup', 'quizid', ''));
         delete_course($this->course, false);
-        $this->assertSame(0, $DB->count_records('local_quizmakeup'));
+        foreach (['', '_case', '_log'] as $table) {
+            $this->assertSame(0, $DB->count_records('local_quizmakeup' . $table));
+        }
     }
 }

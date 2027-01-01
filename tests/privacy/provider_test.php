@@ -37,6 +37,16 @@ final class provider_test extends makeup_testcase {
     /** @var string[] columns that say nothing about a person */
     private const TECHNICAL = [
         'local_quizmakeup' => ['id', 'quizid', 'courseid', 'enabled', 'preset', 'settings'],
+        'local_quizmakeup_case' => [
+            'id', 'quizid', 'courseid', 'sittingid', 'reminded', 'staffreminded', 'revision', 'timemodified',
+        ],
+        'local_quizmakeup_sitting' => [
+            'id', 'quizid', 'courseid', 'timeopen', 'timeclose', 'places', 'room', 'note', 'timecreated', 'timemodified',
+        ],
+        'local_quizmakeup_seat' => ['id', 'sittingid', 'caseid', 'timecreated'],
+        'local_quizmakeup_grant' => ['id', 'caseid', 'quizid', 'overrideid', 'batch'],
+        'local_quizmakeup_rule' => ['id', 'contextid', 'enabled', 'name', 'settings', 'timecreated', 'timemodified'],
+        'local_quizmakeup_log' => ['id', 'caseid', 'quizid', 'courseid'],
     ];
 
     /**

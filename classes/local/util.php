@@ -54,6 +54,32 @@ final class util {
     }
 
     /**
+     * A moment as text for the person who reads it.
+     *
+     * @param int $time the moment
+     * @return string
+     */
+    public static function date(int $time): string {
+        return userdate($time, get_string('strftimedaydatetime', 'langconfig'));
+    }
+
+    /**
+     * From when to when something is open, as short as possible.
+     *
+     * @param int $from begin, 0 for none
+     * @param int $to end, 0 for none
+     * @return string
+     */
+    public static function range(int $from, int $to): string {
+        if (!$from || !$to) {
+            return $to ? get_string('range_until', 'local_quizmakeup', self::date($to)) : self::date($from);
+        }
+        $sameday = userdate($from, '%Y-%m-%d') === userdate($to, '%Y-%m-%d');
+        $end = $sameday ? userdate($to, get_string('strftimetime', 'langconfig')) : self::date($to);
+        return get_string('range', 'local_quizmakeup', ['from' => self::date($from), 'to' => $end]);
+    }
+
+    /**
      * Runs something while nobody else works on the same thing.
      *
      * @param string $key what is worked on, for example "case-12"

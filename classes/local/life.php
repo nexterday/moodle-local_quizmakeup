@@ -36,6 +36,10 @@ final class life {
      */
     public static function delete_quiz(int $quizid): void {
         global $DB;
-        $DB->delete_records('local_quizmakeup', ['quizid' => $quizid]);
+        $DB->delete_records_select('local_quizmakeup_seat', 'sittingid IN (
+            SELECT id FROM {local_quizmakeup_sitting} WHERE quizid = ?)', [$quizid]);
+        foreach (['_sitting', '_grant', '_log', '_case', ''] as $table) {
+            $DB->delete_records('local_quizmakeup' . $table, ['quizid' => $quizid]);
+        }
     }
 }

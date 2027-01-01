@@ -18,3 +18,21 @@
     gap: 1rem;
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
 }
+
+.quizmakeup-state,
+.quizmakeup-form {
+    max-width: 50rem;
+}
+
+.quizmakeup-facts dt {
+    font-weight: 600;
+}
+
+.quizmakeup-facts dd {
+    margin-bottom: 0.75rem;
+}
+
+.quizmakeup-text {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
