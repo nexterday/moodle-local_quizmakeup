@@ -98,8 +98,8 @@ Not tried: a real exam with real students, and themes other than Boost and Class
 
 | | |
 |:--|:--|
-| Checks | [Latest test runs](https://github.com/nexterday/moodle-local_quizmakeup/actions) |
-| Release | [Releases and downloads](https://github.com/nexterday/moodle-local_quizmakeup/releases), [changes](CHANGELOG.md) |
+| Checks | [![Result of the latest checks](https://img.shields.io/github/actions/workflow/status/nexterday/moodle-local_quizmakeup/ci.yml?branch=main&style=flat-square&label=&color=57534c)](https://github.com/nexterday/moodle-local_quizmakeup/actions/workflows/ci.yml) |
+| Release | [![Latest release](https://img.shields.io/github/v/release/nexterday/moodle-local_quizmakeup?include_prereleases&style=flat-square&label=&color=57534c)](https://github.com/nexterday/moodle-local_quizmakeup/releases), [changes](CHANGELOG.md) |
 | Moodle | 5.0 to 5.3, PHP 8.2 to 8.4 |
 | Author | [Nexterday](https://github.com/nexterday) |
 | Licence | [GNU GPL v3 or later](LICENSE). Use at your own risk. |
