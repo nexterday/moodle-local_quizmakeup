@@ -41,6 +41,9 @@ final class documents {
     /** @var string deleted after the time the site has set */
     public const REMOVED = 'removed';
 
+    /** @var string[] states in which it can be asked for again */
+    public const PAST = [self::HERE, self::REMOVED];
+
     /** @var string file area, the item is the request */
     public const AREA = 'document';
 
@@ -133,7 +136,7 @@ final class documents {
      */
     public static function mark(access $access, \stdClass $case, bool $ishere, ?int $revision = null): \stdClass {
         $work = function (\stdClass $case) use ($access, $ishere): array {
-            if ($case->docstate !== ($ishere ? self::MISSING : self::HERE)) {
+            if (!in_array($case->docstate, $ishere ? [self::MISSING] : self::PAST, true)) {
                 throw new \moodle_exception('error_changed', 'local_quizmakeup');
             }
             if ($ishere) {

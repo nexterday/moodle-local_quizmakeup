@@ -128,3 +128,11 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 ## Presets of the site
 
 - [ ] **TP-130 Saved and used.** As administrator save the settings of a quiz as *Lab exam*. A teacher chooses it in another quiz, sees no *Delete*, and saves. Delete the preset: both quizzes keep their settings.
+
+## Copies, reset and privacy (automatic: `backup_test.php`, `provider_test.php`)
+
+- [ ] **TP-140 Restored.** Back up *Physics 101* with users and restore it as a new course that starts a week later. Settings, requests and sittings are there, the sitting is a week later, the document is missing, nobody gets a message. Undo a grant in the copy.
+- [ ] **TP-141 Duplicated.** Duplicate the quiz. It has the settings and no request.
+- [ ] **TP-142 Reset.** Reset the course with *Delete all user overrides*. Requests and sittings are gone, the settings stay.
+- [ ] **TP-143 Own data.** As data protection officer export the data of Mia: her requests with dates, history and document, no name of a teacher.
+- [ ] **TP-144 Deleted.** Delete the data of the teacher. The history of the request says *Somebody who is no longer known here*.

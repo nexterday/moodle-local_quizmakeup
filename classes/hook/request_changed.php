@@ -28,7 +28,7 @@ namespace local_quizmakeup\hook;
 use local_quizmakeup\local\access;
 
 /**
- * Sent after a request was sent, accepted, granted, declined, withdrawn or undone.
+ * Sent after a request has changed in a way that counts outside of this plugin.
  *
  * For an exam office system that keeps its own list. The change is already saved. The listener gets no reason of the
  * student: who needs it asks with its own right.
@@ -42,7 +42,7 @@ final class request_changed {
      * @param access $access the quiz
      * @param int $caseid id of the request
      * @param int $userid the student
-     * @param string $action sent, checked, granted, moved, declined, withdrawn or undone
+     * @param string $action sent, checked, granted, moved, declined, withdrawn, undone, absent or came
      */
     public function __construct(
         /** @var access the quiz */

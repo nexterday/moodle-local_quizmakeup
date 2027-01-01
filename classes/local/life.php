@@ -29,6 +29,9 @@ namespace local_quizmakeup\local;
  * End of the data: with the quiz, the course or the person.
  */
 final class life {
+    /** @var int stands for somebody whose account or data was deleted */
+    public const UNKNOWN = -1;
+
     /**
      * Deletes requests with everything that belongs to them. The override in the quiz stays.
      *
@@ -61,6 +64,34 @@ final class life {
             documents::delete_files((int) $area->contextid, [(int) $area->itemid]);
         }
         $found->close();
+    }
+
+    /**
+     * Deletes the requests of a person in all quizzes.
+     *
+     * @param int $userid the person
+     */
+    public static function delete_person(int $userid): void {
+        global $DB;
+        self::delete_cases($DB->get_records('local_quizmakeup_case', ['userid' => $userid], '', 'id'));
+    }
+
+    /**
+     * Follows a reset of a course.
+     *
+     * @param int $courseid the course
+     * @param bool $delete whether the exceptions of people were deleted, which the requests have led to
+     * @param int $shift seconds by which the dates of the course have moved
+     */
+    public static function reset_course(int $courseid, bool $delete, int $shift): void {
+        global $DB;
+        if ($delete) {
+            self::delete_cases($DB->get_records('local_quizmakeup_case', ['courseid' => $courseid], '', 'id'));
+            $DB->delete_records('local_quizmakeup_sitting', ['courseid' => $courseid]);
+        } else if ($shift) {
+            $sql = 'UPDATE {local_quizmakeup_sitting} SET timeopen = timeopen + ?, timeclose = timeclose + ? WHERE courseid = ?';
+            $DB->execute($sql, [$shift, $shift, $courseid]);
+        }
     }
 
     /**
