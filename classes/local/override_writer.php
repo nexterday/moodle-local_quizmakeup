@@ -142,14 +142,19 @@ final class override_writer {
      * Plugins for extra time move the closing time too, so that whoever starts last still has the full time. A new date
      * has to keep this.
      *
+     * A longer time limit counts as well, because a sitting as long as the normal limit would cut it off.
+     *
      * @param int $userid the person
+     * @param array|null $before the override before the first new date, if there has been one; else the present one is used
      * @return int
      */
-    public function get_extra_window(int $userid): int {
-        $row = $this->get_row($userid);
-        $normal = $this->get_normal($userid)['timeclose'];
-        $extra = $row && $row->timeclose && $normal ? (int) $row->timeclose - $normal : 0;
-        return $extra > 0 && $extra <= self::LONGEST_EXTRA ? $extra : 0;
+    public function get_extra_window(int $userid, ?array $before = null): int {
+        $row = $before ?? (array) $this->get_row($userid);
+        $normal = $this->get_normal($userid);
+        $limit = $this->get_effective($userid)['timelimit'];
+        $longer = $limit && $normal['timelimit'] ? max(0, $limit - $normal['timelimit']) : 0;
+        $later = !empty($row['timeclose']) && $normal['timeclose'] ? (int) $row['timeclose'] - $normal['timeclose'] : 0;
+        return max($later <= self::LONGEST_EXTRA ? $later : 0, min($longer, self::LONGEST_EXTRA));
     }
 
     /**
@@ -262,6 +267,9 @@ final class override_writer {
             $this->check($this->get_effective($userid), $wanted);
             $transaction->allow_commit();
         } catch (\Throwable $e) {
+            if ($transaction->is_disposed()) {
+                throw $e;
+            }
             $transaction->rollback($e);
         }
         return $id;

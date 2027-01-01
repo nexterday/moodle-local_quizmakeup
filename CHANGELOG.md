@@ -11,3 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Undo brings back what was there before and leaves later changes of others alone.
 - Students ask for a new date on the page of the quiz: after a missed quiz, before the date, or for a later deadline. They choose from a short list of reasons, see the state and can withdraw.
 - Staff who can do the next step get a notification. No message contains a reason.
+- Case card for staff: who, what was missed, the reason and a suggested date that needs one click. Another date, time limit or number of attempts can be granted instead.
+- Sittings with time, room and places. The next one that fits is suggested, and the last place is given only once. A moved sitting moves the quiz of everybody who is expected.
+- Extra time of a person is added to each new date.
+- Hints on the card: another quiz or deadline at the same time, a hidden quiz, questions that others know already, and review options that show them too early.
+- Undo for single dates and for a whole list, as long as the person has not begun.
+- The same new date for many people, with a preview of each change. The work runs in the background and can be interrupted.
+- Staff can open a case for somebody who has called.
+- Hooks for other plugins: `request_changed` and `collect_sittings`.

@@ -30,6 +30,8 @@
         "reason": "I was ill",
         "reasontext": "Back from Thursday on.",
         "wanted": "",
+        "room": "HG F 1",
+        "note": "Bring your card.",
         "answer": "",
         "openedbystaff": false,
         "hasearlier": true,
@@ -46,6 +48,10 @@
     <p class="mb-3">{{text}}</p>
     {{#answer}}<p class="quizmakeup-text border-start ps-3">{{answer}}</p>{{/answer}}
     <dl class="quizmakeup-facts mb-0">
+        {{#room}}<dt>{{#str}}room, local_quizmakeup{{/str}}</dt>
+        <dd>{{room}}</dd>{{/room}}
+        {{#note}}<dt>{{#str}}sitting_note, local_quizmakeup{{/str}}</dt>
+        <dd class="quizmakeup-text">{{note}}</dd>{{/note}}
         <dt>{{#str}}reason, local_quizmakeup{{/str}}</dt>
         <dd>{{{reason}}}{{#openedbystaff}} ({{#str}}opened_by_staff, local_quizmakeup{{/str}}){{/openedbystaff}}</dd>
         {{#reasontext}}<dt>{{#str}}reasontext_own, local_quizmakeup{{/str}}</dt>

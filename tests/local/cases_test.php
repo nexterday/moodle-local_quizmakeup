@@ -38,21 +38,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(\local_quizmakeup\event\request_withdrawn::class)]
 final class cases_test extends makeup_testcase {
     /**
-     * Runs something that has to stop, and gives back why.
-     *
-     * @param callable $work what to do
-     * @return string code of the error
-     */
-    private function get_error(callable $work): string {
-        try {
-            $work();
-        } catch (\moodle_exception $e) {
-            return $e->errorcode;
-        }
-        return '';
-    }
-
-    /**
      * From sending to taking back, with the limit of requests.
      */
     public function test_open_and_withdraw(): void {

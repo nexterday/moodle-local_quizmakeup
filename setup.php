@@ -67,6 +67,7 @@ foreach (array_keys(settings::PRESETS) as $name) {
     ];
 }
 echo $OUTPUT->header();
+echo $OUTPUT->render(new \local_quizmakeup\output\staff_nav($access, 'setup'));
 echo $OUTPUT->render_from_template('local_quizmakeup/setup', [
     'presets' => $presets, 'filled' => $preset !== '', 'form' => $form->render(),
 ]);

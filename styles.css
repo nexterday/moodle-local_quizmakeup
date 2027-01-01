@@ -36,3 +36,77 @@
     overflow-wrap: anywhere;
     white-space: pre-line;
 }
+
+.quizmakeup-case {
+    max-width: 60rem;
+}
+
+.quizmakeup-case summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.quizmakeup-grid {
+    column-gap: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.quizmakeup-date {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.quizmakeup-filter a,
+.quizmakeup-actions a,
+.quizmakeup-actions button {
+    display: inline-block;
+    line-height: 1.5;
+    min-height: 1.5rem;
+    vertical-align: baseline;
+}
+
+.quizmakeup-actions > * {
+    margin-inline-end: 1rem;
+}
+
+.quizmakeup-table th,
+.quizmakeup-table td {
+    overflow-wrap: break-word;
+}
+
+/* On a phone each row becomes a block, so that no column is cut off. */
+@media (max-width: 767.98px) {
+    .quizmakeup-table,
+    .quizmakeup-table tbody,
+    .quizmakeup-table tr,
+    .quizmakeup-table tbody th,
+    .quizmakeup-table td {
+        display: block;
+    }
+
+    .quizmakeup-table thead {
+        display: none;
+    }
+
+    .quizmakeup-table tr {
+        border-bottom: 1px solid var(--bs-border-color);
+        padding: 0.5rem 0;
+    }
+
+    .quizmakeup-table tbody th,
+    .quizmakeup-table tbody td {
+        border: 0;
+        padding: 0.15rem 0;
+    }
+
+    .quizmakeup-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+    }
+
+    .quizmakeup-date {
+        font-size: 1.25rem;
+    }
+}

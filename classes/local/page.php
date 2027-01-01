@@ -59,7 +59,10 @@ final class page {
         $PAGE->set_heading(format_string($access->course->fullname));
         $PAGE->add_body_class('limitedwidth');
         $PAGE->activityheader->set_attrs(['description' => '', 'hidecompletion' => true]);
-        $PAGE->navbar->add(get_string($title, 'local_quizmakeup'));
+        if ($title !== 'requests') {
+            // The list itself is there already, from the menu of the quiz.
+            $PAGE->navbar->add(get_string($title, 'local_quizmakeup'));
+        }
         if (!get_config('local_quizmakeup', 'enabled')) {
             throw new \moodle_exception('error_off', 'local_quizmakeup');
         }
