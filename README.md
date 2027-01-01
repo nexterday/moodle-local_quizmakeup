@@ -86,8 +86,8 @@ Version 1.0.0, January 2027. The steps are in the [test plan](docs/TEST_PLAN.md)
 
 | What | How much |
 |:--|:--|
-| Unit tests | 99 tests, 566 checks, on Moodle 5.0 and 5.3 with PostgreSQL and MariaDB |
-| Browser tests | 9 scenarios, 139 steps in Chromium on Moodle 5.0 and 5.3, with accessibility checks on the main pages |
+| Unit tests | 99 tests, 566 checks, on Moodle 5.0, 5.1, 5.2 and 5.3, PostgreSQL and MariaDB |
+| Browser tests | 9 scenarios, 139 steps in Chrome on the same four versions, with accessibility checks on the main pages |
 | Same date for 400 people | Preview in 3.4 seconds, granted in 7, undone in 4. Stopped once in between: nobody had two dates |
 | Backup and restore | A course with 400 requests, all of them there afterwards |
 | Beside another plugin | Extra time of `local_accommodation` was kept through grant and undo |
