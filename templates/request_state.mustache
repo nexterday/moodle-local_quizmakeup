@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_quizmakeup/request_state
+
+    What has become of the request of a student.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "title": "Your request is waiting",
+        "text": "You sent it on Monday. You get a message as soon as somebody has decided.",
+        "tone": "info",
+        "reason": "I was ill",
+        "reasontext": "Back from Thursday on.",
+        "wanted": "",
+        "answer": "",
+        "openedbystaff": false,
+        "hasearlier": true,
+        "earlier": [
+            {
+                "date": "Friday, 1 January 2027",
+                "state": "Withdrawn"
+            }
+        ]
+    }
+}}
+<section class="quizmakeup-state border rounded border-{{tone}} p-4 mb-3">
+    <h3 class="h4">{{title}}</h3>
+    <p class="mb-3">{{text}}</p>
+    {{#answer}}<p class="quizmakeup-text border-start ps-3">{{answer}}</p>{{/answer}}
+    <dl class="quizmakeup-facts mb-0">
+        <dt>{{#str}}reason, local_quizmakeup{{/str}}</dt>
+        <dd>{{{reason}}}{{#openedbystaff}} ({{#str}}opened_by_staff, local_quizmakeup{{/str}}){{/openedbystaff}}</dd>
+        {{#reasontext}}<dt>{{#str}}reasontext_own, local_quizmakeup{{/str}}</dt>
+        <dd class="quizmakeup-text">{{reasontext}}</dd>{{/reasontext}}
+        {{#wanted}}<dt>{{#str}}wanted, local_quizmakeup{{/str}}</dt>
+        <dd>{{wanted}}</dd>{{/wanted}}
+    </dl>
+</section>
+{{#hasearlier}}
+<details class="mb-3">
+    <summary>{{#str}}earlier, local_quizmakeup{{/str}}</summary>
+    <ul class="mt-2">{{#earlier}}<li>{{date}}: {{state}}</li>{{/earlier}}</ul>
+</details>
+{{/hasearlier}}

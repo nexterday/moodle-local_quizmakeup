@@ -96,7 +96,11 @@ abstract class makeup_testcase extends \advanced_testcase {
      * @return \stdClass
      */
     protected function create_person(string $role = 'student', ?\stdClass $group = null, string $name = 'Ada'): \stdClass {
-        $user = $this->getDataGenerator()->create_user(['firstname' => $name, 'lastname' => 'Example']);
+        global $DB;
+        $user = $this->getDataGenerator()->create_user(['lastname' => 'Example']);
+        // Written directly: a name with HTML can come from an old site or an outside directory.
+        $DB->set_field('user', 'firstname', $name, ['id' => $user->id]);
+        $user->firstname = $name;
         $this->getDataGenerator()->enrol_user($user->id, $this->course->id, $role);
         if ($group) {
             groups_add_member($group, $user);

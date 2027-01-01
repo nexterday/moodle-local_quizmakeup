@@ -17,23 +17,32 @@
 {{!
     @template local_quizmakeup/quiz_card
 
-    The card on the page of a quiz.
+    The card on the page of a quiz, for a student or for staff.
 
     @copyright  2027 Nexterday {@link https://github.com/nexterday}
     @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
     Example context (json):
     {
-        "text": "Makeup requests are on for this quiz.",
+        "title": "Missed this quiz?",
+        "text": "You can ask for a new date until Monday, 11 January 2027, 10:30.",
+        "tone": "info",
         "links": [
             {
+                "url": "https://example.com/request",
+                "label": "Ask for a new date",
+                "main": true
+            },
+            {
                 "url": "https://example.com/setup",
-                "label": "Settings"
+                "label": "Settings",
+                "main": false
             }
         ]
     }
 }}
-<section class="quizmakeup-card border rounded p-3 mt-3" aria-label="{{#str}}pluginname, local_quizmakeup{{/str}}">
-    <p class="mb-0">{{text}}
-    {{#links}}<a href="{{url}}" class="quizmakeup-link d-inline-block ms-2">{{label}}</a>{{/links}}</p>
+<section class="quizmakeup-card border rounded{{#tone}} border-{{tone}}{{/tone}} p-3 mt-3" aria-label="{{#str}}pluginname, local_quizmakeup{{/str}}">
+    {{#title}}<p class="fw-bold mb-1">{{title}}</p>{{/title}}
+    <p class="mb-2">{{text}}</p>
+    <p class="d-flex flex-wrap align-items-center gap-3 mb-0">{{#links}}<a href="{{url}}" class="{{#main}}btn btn-outline-primary{{/main}}{{^main}}quizmakeup-link{{/main}}">{{label}}</a>{{/links}}</p>
 </section>

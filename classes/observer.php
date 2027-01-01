@@ -49,7 +49,10 @@ final class observer {
      */
     public static function course_content_deleted(\core\event\course_content_deleted $event): void {
         global $DB;
-        foreach ($DB->get_fieldset_select('local_quizmakeup', 'quizid', 'courseid = ?', [$event->objectid]) as $quizid) {
+        $sql = 'SELECT quizid FROM {local_quizmakeup} WHERE courseid = ?
+                 UNION SELECT quizid FROM {local_quizmakeup_case} WHERE courseid = ?
+                 UNION SELECT quizid FROM {local_quizmakeup_sitting} WHERE courseid = ?';
+        foreach ($DB->get_fieldset_sql($sql, [$event->objectid, $event->objectid, $event->objectid]) as $quizid) {
             life::delete_quiz((int) $quizid);
         }
     }

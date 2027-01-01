@@ -52,3 +52,17 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 ## On the page of the quiz
 
 - [ ] **TP-20 Beside others.** With another plugin that shows a box under the description, both boxes are there. Try Boost and Classic.
+
+## Asking for a new date
+
+- [ ] **TP-30 Missed quiz.** As Mia open the midterm. The box says "Missed this quiz?" and until when she can ask. Send without a reason: the form says what is missing. Choose "I was ill", write `Back on Thursday. <b>bold</b> & p<0.05`, send. The text appears as typed, not in bold.
+- [ ] **TP-31 State.** The quiz page shows "Your request is waiting", without the reason. Alex has a notification that names Mia and the quiz, but not the reason.
+- [ ] **TP-32 Withdraw.** Withdraw and confirm. The page offers to ask again. Send a second request and withdraw it: two requests are the limit, no third one.
+- [ ] **TP-33 Two tabs.** Open the form in two tabs and send both. The second tab shows the request of the first, there is only one.
+- [ ] **TP-34 Later deadline.** As Luca open the worksheet, which is still open. "Need more time?" asks for a deadline. One before the present deadline is refused.
+- [ ] **TP-35 Before the date.** The final exam in ten days shows "Not possible on this date?".
+- [ ] **TP-36 After an attempt.** Hand in the worksheet. The box is gone.
+- [ ] **TP-37 Own closing time.** Give Noah an override that closes the midterm in one hour. He sees "Need more time?", after the hour "Missed this quiz?".
+- [ ] **TP-38 Last day.** Set "Days to ask after a missed quiz" to 1. Two days after the quiz there is no box, and the address of the form says that the time is over.
+- [ ] **TP-39 Not for others.** Alex, Sam and a guest open the address of the form: "no permission".
+- [ ] **TP-40 Own list of reasons.** Enter `Illness & accident` and `Military service` in the site settings. The form shows these two. Empty the list: older requests keep their reason.

@@ -63,6 +63,15 @@ final class admin_settings {
         );
         $page->add($categories);
         $page->hide_if('local_quizmakeup/categories', 'local_quizmakeup/scope', 'neq', repository::SCOPE_CATEGORIES);
+        $page->add(new \admin_setting_configtextarea(
+            'local_quizmakeup/reasons',
+            new lang_string('site_reasons', 'local_quizmakeup'),
+            new lang_string('site_reasons_desc', 'local_quizmakeup'),
+            '',
+            PARAM_RAW_TRIMMED,
+            60,
+            6
+        ));
         self::add_defaults($page);
     }
 

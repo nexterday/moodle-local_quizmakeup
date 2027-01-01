@@ -26,6 +26,10 @@
 namespace local_quizmakeup\output;
 
 use local_quizmakeup\local\access;
+use local_quizmakeup\local\cases;
+use local_quizmakeup\local\eligibility;
+use local_quizmakeup\local\page;
+use local_quizmakeup\local\util;
 
 /**
  * What a person sees about makeup requests on the page of the quiz.
@@ -54,17 +58,49 @@ final class quiz_card implements \core\output\named_templatable, \core\output\re
      * @return array empty when there is nothing to show
      */
     public function export_for_template(\renderer_base $output): array {
+        global $USER;
         if (!$this->access->is_on()) {
             return [];
         }
-        $id = ['id' => $this->access->cm->id];
+        if ($this->access->can_request((int) $USER->id)) {
+            return $this->get_student_card((int) $USER->id);
+        }
         $links = [];
         if ($this->access->can('managesittings')) {
             $links[] = [
-                'url' => (new \moodle_url('/local/quizmakeup/setup.php', $id))->out(false),
-                'label' => get_string('settings'),
+                'url' => page::url('setup', (int) $this->access->cm->id)->out(false), 'label' => get_string('settings'),
+                'main' => false,
             ];
         }
         return $links ? ['text' => get_string('card_staff', 'local_quizmakeup'), 'links' => $links] : [];
+    }
+
+    /**
+     * The card of a student: what has become of a request, or how to ask.
+     *
+     * @param int $userid the student
+     * @return array empty when there is nothing to show
+     */
+    private function get_student_card(int $userid): array {
+        $cases = cases::of_person((int) $this->access->quiz->id, $userid);
+        $link = fn(string $label, array $params = []): array => [
+            'url' => page::url('request', (int) $this->access->cm->id, $params)->out(false),
+            'label' => get_string($label, 'local_quizmakeup'), 'main' => true,
+        ];
+        // Something that was missed again counts more than the old decision.
+        $possible = eligibility::for_student($this->access, $userid);
+        $isold = !$cases || (!in_array($cases[0]->state, cases::OPEN, true) && $possible->kind === eligibility::MISSED
+            && $cases[0]->state !== cases::DECLINED);
+        if ($isold && $possible->kind) {
+            return [
+                'title' => get_string('card_' . $possible->kind, 'local_quizmakeup'),
+                'text' => get_string('ask_until', 'local_quizmakeup', util::date($possible->until)),
+                'links' => [$link($possible->kind === eligibility::LATER ? 'request_later' : 'request_title', ['action' => 'new'])],
+            ];
+        }
+        if (!$cases || $cases[0]->state === cases::WITHDRAWN) {
+            return [];
+        }
+        return (new request_state($this->access, $cases))->get_summary() + ['links' => [$link('request_see')]];
     }
 }
