@@ -49,6 +49,40 @@ final class messages {
     }
 
     /**
+     * Queues a reminder for staff.
+     *
+     * @param int $quizid the quiz
+     * @param int $userid who gets it
+     * @param int $number how many requests wait
+     */
+    public static function queue_waiting(int $quizid, int $userid, int $number): void {
+        $task = new \local_quizmakeup\task\send_message();
+        $task->set_component('local_quizmakeup');
+        $task->set_custom_data(['type' => 'waiting', 'quiz' => $quizid, 'user' => $userid, 'number' => $number]);
+        \core\task\manager::queue_adhoc_task($task, true);
+    }
+
+    /**
+     * Tells a member of staff how many requests wait for long.
+     *
+     * @param access $access the quiz
+     * @param \stdClass $user who gets it
+     * @param int $number how many
+     */
+    public static function send_waiting(access $access, \stdClass $user, int $number): void {
+        \core\cron::setup_user($user, $access->course);
+        $options = ['context' => $access->context(), 'escape' => false];
+        $a = [
+            'quiz' => format_string($access->quiz->name, true, $options),
+            'course' => format_string($access->course->fullname, true, $options), 'number' => $number,
+        ];
+        $subject = get_string('message_waiting_subject', 'local_quizmakeup', $a);
+        $url = page::url('cases', (int) $access->cm->id);
+        $text = get_string('message_waiting', 'local_quizmakeup', $a);
+        self::post('staff', $user, (int) $access->course->id, $subject, $text, $url);
+    }
+
+    /**
      * Members of staff who can do the next step of a request.
      *
      * @param access $access the quiz

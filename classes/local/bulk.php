@@ -127,7 +127,8 @@ final class bulk {
         grants::require_possible($access, $person, array_diff_key($own, ['sittingid' => 0]));
         $case = cases::of_person((int) $access->quiz->id, $userid)[0] ?? null;
         if (!$case || !in_array($case->state, cases::OPEN, true)) {
-            $case = cases::open($access, $userid, $kind, ['reason' => $reason], $by);
+            // Nobody has to prove that the bus did not come.
+            $case = cases::open($access, $userid, $kind, ['reason' => $reason, 'nodocument' => true], $by);
         }
         if (!in_array($case->state, grants::grantable($access), true)) {
             $case = grants::check($access, (int) $case->id, null, $by);

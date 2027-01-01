@@ -60,16 +60,38 @@ final class desk {
      * @return string key of the text that says what was done
      */
     public function act(\stdClass $case, string $action, int $revision, array $input = []): string {
-        $this->access->require($action === 'undo' ? 'decide' : $this->get_right($case));
         $this->access->require_person((int) $case->userid);
+        $this->require_step($case, $action);
         $id = (int) $case->id;
         return match ($action) {
             'check' => grants::check($this->access, $id, $revision) ? 'done_checked' : '',
             'grant' => $this->grant($case, $revision, $input),
             'decline' => grants::decline($this->access, $id, (string) ($input['answer'] ?? ''), $revision) ? 'done_declined' : '',
+            'docseen', 'docagain' => documents::mark($this->access, $case, $action === 'docseen', $revision) ? "done_$action" : '',
             'undo' => grants::undo($this->access, $id, $revision)[1] ? 'done_undone' : 'done_undone_partly',
             default => throw new \moodle_exception('error_changed', 'local_quizmakeup'),
         };
+    }
+
+    /**
+     * Stops people who may not do a step.
+     *
+     * @param \stdClass $case the request
+     * @param string $action what they want to do
+     */
+    private function require_step(\stdClass $case, string $action): void {
+        if (str_starts_with($action, 'doc')) {
+            if ((int) $case->userid === (int) $GLOBALS['USER']->id || !documents::can_view($this->access, $case)) {
+                throw new \required_capability_exception(
+                    $this->access->context(),
+                    'local/quizmakeup:checkreason',
+                    'nopermissions',
+                    ''
+                );
+            }
+            return;
+        }
+        $this->access->require($action === 'undo' ? 'decide' : $this->get_right($case));
     }
 
     /**

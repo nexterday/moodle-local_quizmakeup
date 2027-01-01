@@ -78,7 +78,7 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 - [ ] **TP-56 Decline.** Without a text nothing is sent. With `Ask the office, p<0.05` the student reads exactly this.
 - [ ] **TP-57 Undo.** Undo a grant: the quiz shows the old dates, and the request waits. After the student has begun there is no undo.
 - [ ] **TP-58 Two steps.** Switch on *Reason and date in two steps*. The teacher without the right for reasons waits, the office accepts the reason, then the teacher grants.
-- [ ] **TP-59 Refused.** As tutor and as student open `cases.php`, `case.php`, `new.php`, `bulk.php` and `sittings.php` by address. Each says that the permission is missing.
+- [ ] **TP-59 Refused.** As student open `cases.php`, `case.php`, `new.php`, `bulk.php`, `sittings.php` and `sitting.php` by address, as tutor the first four and `sittings.php?action=edit`. Each says that the permission is missing.
 - [ ] **TP-60 Groups.** With separate groups a tutor who may decide sees only requests of the own group, also by address. A tutor in no group is told why the list is empty.
 - [ ] **TP-61 Summer time.** A quiz on Friday at 9:00 before the clocks change. The suggested date a week later is at 9:00 too.
 
@@ -89,3 +89,26 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 - [ ] **TP-72 Undo all.** Undo the list after one person has begun. Everybody else has the old dates, this person keeps the new one.
 - [ ] **TP-73 Right lost.** Take the role away between the confirmation and the next cron run. Nothing is granted.
 - [ ] **TP-74 No reason chosen.** The form is not sent before a reason is chosen.
+
+## Documents (automatic: `documents_test.php`)
+
+- [ ] **TP-80 Upload.** Set *Documents* to *Uploaded*. Mia asks and adds `note.pdf` in the same form. Luca asks without, and hands it in later on the page of his request.
+- [ ] **TP-81 Opened by address.** Copy the address of `note.pdf`. Mia and the teacher get a download. Luca, the tutor and somebody who is not logged in do not. The log names each member of staff who has opened it.
+- [ ] **TP-82 Asked for again.** As teacher press *Ask for it again*. The file is gone, and Mia gets a message with the new last day.
+- [ ] **TP-83 In person.** Set *Shown in person*. The student sees until when, the teacher presses *Document is here*.
+- [ ] **TP-84 Withdrawn.** Mia withdraws. The file is deleted at once.
+- [ ] **TP-85 Wrong file.** A `.docx`, a fourth file and a file above the limit are refused by the form.
+
+## Who came (automatic: `attendance_test.php`)
+
+- [ ] **TP-90 The list.** Open a sitting before it begins: names and extra time, nothing to mark. After the beginning note who came. Somebody who has begun the quiz is set to *Came* already.
+- [ ] **TP-91 Did not come.** Note Amina as absent. Her request waits again with one miss, those who decide get a message, and Amina reads that somebody decides what happens next.
+- [ ] **TP-92 Corrected.** Set Amina to *Came*. Her request is granted again.
+- [ ] **TP-93 Own group.** A tutor with separate groups sees only the own people in the list.
+
+## Reminders and deletion (automatic: `reminders_test.php`)
+
+- [ ] **TP-100 Before the date.** With 24 hours set, a student with a date in three days gets one message on the second day. Somebody whose date was granted today for tomorrow gets none.
+- [ ] **TP-101 Requests that wait.** After three days each teacher gets one message with the number, not one per request.
+- [ ] **TP-102 Deletion.** Set the three times under *Deletion* to 1, 2 and 3 days. Documents, reasons and requests disappear one after the other, the date in the quiz stays.
+

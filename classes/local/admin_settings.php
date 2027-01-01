@@ -72,7 +72,31 @@ final class admin_settings {
             60,
             6
         ));
+        self::add_retention($page);
         self::add_defaults($page);
+    }
+
+    /**
+     * How long private data is kept.
+     *
+     * @param \admin_settingpage $page the page
+     */
+    private static function add_retention(\admin_settingpage $page): void {
+        $page->add(new \admin_setting_heading(
+            'local_quizmakeup/retention',
+            new lang_string('site_retention', 'local_quizmakeup'),
+            new lang_string('site_retention_desc', 'local_quizmakeup')
+        ));
+        foreach (retention::DEFAULTS as $name => $days) {
+            $page->add(new \admin_setting_configtext(
+                "local_quizmakeup/$name",
+                new lang_string($name, 'local_quizmakeup'),
+                new lang_string($name . '_desc', 'local_quizmakeup'),
+                $days,
+                PARAM_INT,
+                5
+            ));
+        }
     }
 
     /**

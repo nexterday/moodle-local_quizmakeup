@@ -42,6 +42,19 @@
         "dateform": "",
         "dateformopen": false,
         "answer": "",
+        "document": {
+            "text": "Missing, expected until 15 January.",
+            "ismissing": true,
+            "files": [
+                {
+                    "name": "note.pdf",
+                    "size": "12 KB",
+                    "url": "https://example.com/note.pdf"
+                }
+            ],
+            "canseen": true,
+            "canagain": false
+        },
         "suggestion": {
             "date": "Friday, 8 January 2027, 9:00 to 10:30",
             "room": "HG F 1",
@@ -97,6 +110,16 @@
     <dl class="quizmakeup-facts quizmakeup-grid border-top p-4 mb-0">
         {{#facts}}<div><dt>{{label}}</dt><dd class="quizmakeup-text">{{value}}</dd></div>{{/facts}}
     </dl>
+    {{#document}}
+    <form action="{{action}}" method="post" class="border-top p-4">
+        <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="case" value="{{case}}">
+        <input type="hidden" name="revision" value="{{revision}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <p class="mb-2"><strong>{{#str}}document, local_quizmakeup{{/str}}:</strong> {{text}}</p>
+        <ul class="list-unstyled mb-2">{{#files}}<li class="quizmakeup-text"><a href="{{url}}">{{name}}</a> ({{size}})</li>{{/files}}</ul>
+        {{#canseen}}<button type="submit" name="action" value="docseen" class="btn btn-outline-secondary">{{#str}}document_seen, local_quizmakeup{{/str}}</button>{{/canseen}}
+        {{#canagain}}<button type="submit" name="action" value="docagain" class="btn btn-outline-secondary">{{#str}}document_again, local_quizmakeup{{/str}}</button>{{/canagain}}
+    </form>
+    {{/document}}
     {{#answer}}<p class="quizmakeup-text border-top p-4 mb-0"><strong>{{#str}}answer, local_quizmakeup{{/str}}</strong> {{answer}}</p>{{/answer}}
     {{#waits}}<p class="border-top p-4 mb-0">{{#str}}waits_other, local_quizmakeup{{/str}}</p>{{/waits}}
     {{#cancheck}}

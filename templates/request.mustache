@@ -29,6 +29,7 @@
         "until": "Monday, 11 January 2027, 10:30",
         "instructions": "<p>On the day of the exam, call 044 000 00 00.</p>",
         "form": "<form action='https://example.com/' method='post'><button type='submit'>Send request</button></form>",
+        "upload": "",
         "why": "",
         "again": "",
         "withdraw": "",
@@ -38,6 +39,7 @@
 }}
 <div class="quizmakeup">
     {{{state}}}
+    {{#upload}}<div class="border rounded p-4 mb-3">{{{upload}}}</div>{{/upload}}
     {{#form}}
     <h3>{{title}}</h3>
     <p>{{kind}} {{#str}}ask_until, local_quizmakeup, {{until}}{{/str}}</p>

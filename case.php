@@ -61,20 +61,21 @@ $next = function (string $message) use ($list, $id, $caseid): never {
 };
 if ($action !== '') {
     require_sesskey();
-    $access->require($action === 'undo' ? 'decide' : $desk->get_right($case));
     $input = ['answer' => optional_param('answer', null, PARAM_RAW_TRIMMED)];
     foreach (['timeopen', 'timeclose', 'attempts', 'sittingid'] as $name) {
         $input[$name] = optional_param($name, null, PARAM_INT);
     }
     try {
         $message = $desk->act($case, $action, required_param('revision', PARAM_INT), $input);
+    } catch (required_capability_exception $e) {
+        throw $e;
     } catch (moodle_exception $e) {
         redirect($url, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
     }
-    if ($action !== 'undo') {
+    if (!in_array($action, ['undo', 'docseen', 'docagain'], true)) {
         $next($message);
     }
-    $type = $message === 'done_undone' ? 'NOTIFY_SUCCESS' : 'NOTIFY_WARNING';
+    $type = $message !== 'done_undone_partly' ? 'NOTIFY_SUCCESS' : 'NOTIFY_WARNING';
     redirect($url, get_string($message, 'local_quizmakeup'), null, constant("\\core\\output\\notification::$type"));
 }
 

@@ -40,6 +40,7 @@
         <FIELD NAME="answer" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="What the student reads about the decision"/>
         <FIELD NAME="docstate" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="none, missing, here or removed"/>
         <FIELD NAME="docdue" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="docreminded" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the student was reminded of the document"/>
         <FIELD NAME="sittingid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="The sitting of the present grant"/>
         <FIELD NAME="misses" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="How often the person did not come to a granted date"/>
         <FIELD NAME="reminded" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the student was reminded of the present date"/>

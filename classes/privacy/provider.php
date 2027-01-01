@@ -83,6 +83,7 @@ final class provider implements \core_privacy\local\metadata\provider {
             'details' => 'privacy:metadata:log:details',
             'timecreated' => 'privacy:metadata:log:timecreated',
         ], 'privacy:metadata:log');
+        $collection->add_subsystem_link('core_files', [], 'privacy:metadata:files');
         $collection->add_subsystem_link('core_message', [], 'privacy:metadata:messages');
         return $collection;
     }
