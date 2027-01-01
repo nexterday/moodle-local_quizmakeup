@@ -38,7 +38,7 @@ final class provider_test extends makeup_testcase {
     private const TECHNICAL = [
         'local_quizmakeup' => ['id', 'quizid', 'courseid', 'enabled', 'preset', 'settings'],
         'local_quizmakeup_case' => [
-            'id', 'quizid', 'courseid', 'sittingid', 'reminded', 'staffreminded', 'revision', 'timemodified',
+            'id', 'quizid', 'courseid', 'sittingid', 'reminded', 'docreminded', 'staffreminded', 'revision', 'timemodified',
         ],
         'local_quizmakeup_sitting' => [
             'id', 'quizid', 'courseid', 'timeopen', 'timeclose', 'places', 'room', 'note', 'timecreated', 'timemodified',

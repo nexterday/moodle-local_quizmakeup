@@ -29,11 +29,13 @@ use local_quizmakeup\local\access;
 use local_quizmakeup\local\cases;
 use local_quizmakeup\local\case_list;
 use local_quizmakeup\local\clashes;
+use local_quizmakeup\local\documents;
 use local_quizmakeup\local\eligibility;
 use local_quizmakeup\local\grants;
 use local_quizmakeup\local\override_writer;
 use local_quizmakeup\local\page;
 use local_quizmakeup\local\reasons;
+use local_quizmakeup\local\settings;
 use local_quizmakeup\local\sittings;
 use local_quizmakeup\local\suggestion;
 use local_quizmakeup\local\util;
@@ -93,6 +95,7 @@ final class case_card implements \core\output\named_templatable, \core\output\re
             'candecline' => $ismine,
             'waits' => !$ismine && in_array($case->state, cases::OPEN, true),
             'dateform' => $this->dateform, 'dateformopen' => $this->isopen,
+            'document' => $this->get_document(),
             'answer' => (string) $case->answer,
             'suggestion' => $ismine && !$isfirst ? $this->get_suggestion() : null,
             'facts' => $this->get_facts(),
@@ -135,6 +138,29 @@ final class case_card implements \core\output\named_templatable, \core\output\re
         return array_values(array_map(fn(array $fact): array => [
             'label' => get_string($fact[0], 'local_quizmakeup'), 'value' => $fact[1],
         ], $facts));
+    }
+
+    /**
+     * The document, and what can be done with it.
+     *
+     * @return array|null null when none is needed
+     */
+    private function get_document(): ?array {
+        $case = $this->case;
+        $mode = $this->access->settings()->get('documents');
+        $ismissing = $case->docstate === documents::MISSING;
+        if ($case->docstate === documents::NONE || ($ismissing && $mode === settings::DOC_NONE)) {
+            return null;
+        }
+        $canview = documents::can_view($this->access, $case);
+        $changes = $canview && in_array($case->state, [...cases::OPEN, cases::GRANTED], true);
+        $islate = $ismissing && $case->docdue < util::now();
+        $key = 'docstate_' . ($islate ? 'late' : $case->docstate);
+        return [
+            'text' => get_string($key, 'local_quizmakeup', util::date((int) $case->docdue)), 'ismissing' => $ismissing,
+            'files' => $canview ? documents::get_links($this->access, $case) : [],
+            'canseen' => $changes && $ismissing, 'canagain' => $changes && $case->docstate === documents::HERE,
+        ];
     }
 
     /**

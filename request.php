@@ -25,11 +25,14 @@
 
 require_once(__DIR__ . '/../../config.php');
 
+use local_quizmakeup\form\document_form;
 use local_quizmakeup\form\request_form;
 use local_quizmakeup\local\cases;
+use local_quizmakeup\local\documents;
 use local_quizmakeup\local\eligibility;
 use local_quizmakeup\local\messages;
 use local_quizmakeup\local\page;
+use local_quizmakeup\local\settings;
 use local_quizmakeup\local\util;
 use local_quizmakeup\output\request_state;
 
@@ -73,7 +76,8 @@ if ($action === 'withdraw' && $isopen) {
 $form = null;
 if (!$isopen && $possible->kind && (!$cases || $action === 'new')) {
     $form = new request_form($url->out(false) . '&action=new', [
-        'possible' => $possible, 'freetext' => $access->settings()->is_on('freetext'),
+        'possible' => $possible, 'freetext' => $access->settings()->is_on('freetext'), 'access' => $access,
+        'upload' => $access->settings()->get('documents') === settings::DOC_UPLOAD,
     ], 'post', '', ['class' => 'quizmakeup-form']);
     $form->set_data(['id' => $id]);
     if ($form->is_cancelled()) {
@@ -82,8 +86,33 @@ if (!$isopen && $possible->kind && (!$cases || $action === 'new')) {
     if ($data = $form->get_data()) {
         $values = array_intersect_key((array) $data, array_flip(['reason', 'reasontext', 'wanted']));
         $case = cases::open($access, $userid, $possible->kind, $values);
+        $draftid = (int) ($data->document ?? 0);
+        if ($draftid && file_get_draft_area_info($draftid)['filecount']) {
+            documents::save($access, $case, $draftid);
+        }
         messages::queue('sent', $case);
         redirect($url, get_string('request_sent', 'local_quizmakeup'), null, \core\output\notification::NOTIFY_SUCCESS);
+    }
+}
+
+// The document can follow later, or be replaced as long as nobody has decided.
+$upload = null;
+if (!$form && $cases && documents::can_upload($access, $cases[0])) {
+    $upload = new document_form($url->out(false) . '&action=document', ['access' => $access]);
+    $draftid = file_get_submitted_draft_itemid('document');
+    $options = documents::get_options($access);
+    file_prepare_draft_area(
+        $draftid,
+        $access->context()->id,
+        'local_quizmakeup',
+        documents::AREA,
+        $cases[0]->id,
+        $options
+    );
+    $upload->set_data(['id' => $id, 'document' => $draftid]);
+    if ($data = $upload->get_data()) {
+        documents::save($access, $cases[0], (int) $data->document);
+        redirect($url, get_string('document_saved', 'local_quizmakeup'), null, \core\output\notification::NOTIFY_SUCCESS);
     }
 }
 
@@ -96,6 +125,7 @@ $data = [
     'until' => $possible->kind ? util::date($possible->until) : '',
     'instructions' => $instructions === '' ? '' : format_text($instructions, FORMAT_MOODLE, ['context' => $access->context()]),
     'form' => $form?->render(),
+    'upload' => $upload?->render(),
     'why' => $cases || $possible->kind ? '' : get_string($possible->why, 'local_quizmakeup'),
     'again' => !$form && !$isopen && $possible->kind ? page::url('request', $id, ['action' => 'new'])->out(false) : '',
     'withdraw' => $isopen ? page::url('request', $id, ['action' => 'withdraw'])->out(false) : '',

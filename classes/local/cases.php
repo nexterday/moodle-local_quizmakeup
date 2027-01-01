@@ -107,7 +107,7 @@ final class cases {
                 throw new \moodle_exception('error_notnow', 'local_quizmakeup');
             }
             $settings = $access->settings();
-            $needsdocument = $settings->get('documents') !== settings::DOC_NONE;
+            $needsdocument = $settings->get('documents') !== settings::DOC_NONE && empty($values['nodocument']);
             $now = util::now();
             $text = util::clean_text((string) ($values['reasontext'] ?? ''), self::TEXT_LIMIT);
             $case = (object) [
@@ -116,7 +116,7 @@ final class cases {
                 'wanted' => $values['wanted'] ?? null, 'state' => self::SENT, 'openedby' => $openedby,
                 'docstate' => $needsdocument ? 'missing' : 'none',
                 'docdue' => $needsdocument ? $now + $settings->get('docdays') * DAYSECS : null,
-                'misses' => 0, 'reminded' => 0, 'staffreminded' => 0, 'revision' => 1,
+                'docreminded' => 0, 'misses' => 0, 'reminded' => 0, 'staffreminded' => 0, 'revision' => 1,
                 'timecreated' => $now, 'timemodified' => $now,
             ];
             $case->id = $DB->insert_record('local_quizmakeup_case', $case);
@@ -136,7 +136,12 @@ final class cases {
      * @return \stdClass the request
      */
     public static function withdraw(access $access, int $caseid): \stdClass {
-        $case = self::change($access, $caseid, self::OPEN, 'withdrawn', fn(): array => ['state' => self::WITHDRAWN]);
+        $case = self::change($access, $caseid, self::OPEN, 'withdrawn', function (\stdClass $case) use ($access): array {
+            // Nobody needs the document any more.
+            documents::delete_files($access->context()->id, [(int) $case->id]);
+            return ['state' => self::WITHDRAWN]
+                + ($case->docstate === documents::HERE ? ['docstate' => documents::REMOVED] : []);
+        });
         \local_quizmakeup\event\request_withdrawn::from_case($access, $case, (int) $case->userid)->trigger();
         self::tell($access, $case, 'withdrawn');
         return $case;

@@ -30,7 +30,41 @@ namespace local_quizmakeup\local;
  */
 final class life {
     /**
-     * Deletes everything that belongs to a quiz.
+     * Deletes requests with everything that belongs to them. The override in the quiz stays.
+     *
+     * @param \stdClass[] $cases requests by id
+     */
+    public static function delete_cases(array $cases): void {
+        global $DB;
+        foreach (array_chunk(array_keys($cases), 500) as $ids) {
+            self::delete_documents($ids);
+            [$in, $params] = $DB->get_in_or_equal($ids);
+            foreach (['_seat', '_grant', '_log'] as $table) {
+                $DB->delete_records_select('local_quizmakeup' . $table, "caseid $in", $params);
+            }
+            $DB->delete_records_select('local_quizmakeup_case', "id $in", $params);
+        }
+    }
+
+    /**
+     * Deletes the documents of requests, in whatever quiz they are.
+     *
+     * @param int[] $caseids ids of the requests
+     */
+    public static function delete_documents(array $caseids): void {
+        global $DB;
+        [$in, $params] = $DB->get_in_or_equal($caseids);
+        $sql = "SELECT DISTINCT f.contextid, f.itemid FROM {files} f
+                 WHERE f.component = ? AND f.filearea = ? AND f.itemid $in";
+        $found = $DB->get_recordset_sql($sql, ['local_quizmakeup', documents::AREA, ...$params]);
+        foreach ($found as $area) {
+            documents::delete_files((int) $area->contextid, [(int) $area->itemid]);
+        }
+        $found->close();
+    }
+
+    /**
+     * Deletes everything about a quiz.
      *
      * @param int $quizid the quiz
      */

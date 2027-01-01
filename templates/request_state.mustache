@@ -33,6 +33,14 @@
         "room": "HG F 1",
         "note": "Bring your card.",
         "answer": "",
+        "document": "Here",
+        "files": [
+            {
+                "name": "note.pdf",
+                "size": "12 KB",
+                "url": "https://example.com/note.pdf"
+            }
+        ],
         "openedbystaff": false,
         "hasearlier": true,
         "earlier": [
@@ -58,6 +66,8 @@
         <dd class="quizmakeup-text">{{reasontext}}</dd>{{/reasontext}}
         {{#wanted}}<dt>{{#str}}wanted, local_quizmakeup{{/str}}</dt>
         <dd>{{wanted}}</dd>{{/wanted}}
+        {{#document}}<dt>{{#str}}document, local_quizmakeup{{/str}}</dt>
+        <dd>{{document}}{{#files}}<div class="quizmakeup-text"><a href="{{url}}">{{name}}</a> ({{size}})</div>{{/files}}</dd>{{/document}}
     </dl>
 </section>
 {{#hasearlier}}

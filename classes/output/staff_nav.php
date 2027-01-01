@@ -37,7 +37,7 @@ final class staff_nav implements \core\output\named_templatable, \core\output\re
         'cases' => ['decide', 'checkreason'],
         'new' => ['decide', 'checkreason'],
         'bulk' => ['decide'],
-        'sittings' => ['managesittings'],
+        'sittings' => ['managesittings', 'attendance'],
         'setup' => ['managesittings'],
     ];
 

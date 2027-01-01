@@ -26,6 +26,7 @@
 namespace local_quizmakeup\form;
 
 use local_quizmakeup\local\cases;
+use local_quizmakeup\local\documents;
 use local_quizmakeup\local\eligibility;
 use local_quizmakeup\local\reasons;
 use local_quizmakeup\local\util;
@@ -58,6 +59,12 @@ final class request_form extends \moodleform {
         if ($possible->kind === eligibility::LATER) {
             $form->addElement('date_time_selector', 'wanted', get_string('wanted', 'local_quizmakeup'));
             $form->setDefault('wanted', $possible->times['timeclose'] + 2 * DAYSECS);
+        }
+        if ($this->_customdata['upload']) {
+            $options = documents::get_options($this->_customdata['access']);
+            $form->addElement('filemanager', 'document', get_string('document', 'local_quizmakeup'), null, $options);
+            $form->addElement('static', 'documentnote', '', get_string('document_note', 'local_quizmakeup')
+                . ' ' . get_string('document_later', 'local_quizmakeup'));
         }
         if ($this->_customdata['freetext']) {
             $attributes = ['rows' => 3, 'maxlength' => cases::TEXT_LIMIT];

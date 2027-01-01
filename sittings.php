@@ -38,9 +38,15 @@ $sittingid = optional_param('sitting', 0, PARAM_INT);
 require_login($course, false, $cm);
 
 $access = page::open('sittings', $id, 'nav_sittings');
-$access->require('managesittings');
+$manages = $access->can('managesittings');
+$access->require($manages ? 'managesittings' : 'attendance');
 $url = page::url('sittings', $id);
 $sitting = $sittingid ? sittings::get($access, $sittingid) : null;
+
+if ($action !== '') {
+    // Whoever only notes who came cannot change a sitting.
+    $access->require('managesittings');
+}
 
 if ($action === 'delete' && $sitting) {
     require_sesskey();
@@ -79,13 +85,15 @@ if ($action === 'edit') {
             'date' => util::range((int) $row->timeopen, (int) $row->timeclose), 'room' => (string) $row->room,
             'note' => (string) $row->note, 'over' => $row->timeclose <= util::now(),
             'places' => $row->places ? "$row->taken / $row->places" : (string) $row->taken,
-            'edit' => page::url('sittings', $id, $params + ['action' => 'edit'])->out(false),
-            'delete' => $row->taken ? '' : page::url('sittings', $id)->out(false), 'sitting' => $row->id,
+            'list' => $access->can('attendance') ? page::url('sitting', $id, $params)->out(false) : '',
+            'edit' => $manages ? page::url('sittings', $id, $params + ['action' => 'edit'])->out(false) : '',
+            'delete' => $row->taken || !$manages ? '' : page::url('sittings', $id)->out(false), 'sitting' => $row->id,
         ];
     }
     $data += [
         'rows' => $rows, 'hasrows' => (bool) $rows, 'id' => $id, 'sesskey' => sesskey(),
-        'new' => page::url('sittings', $id, ['action' => 'edit'])->out(false),
+        'new' => $manages ? page::url('sittings', $id, ['action' => 'edit'])->out(false) : '',
+        'empty' => $rows || $manages ? '' : get_string('empty_sittings', 'local_quizmakeup'),
     ];
     $template = 'sittings';
 }

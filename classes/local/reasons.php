@@ -32,6 +32,9 @@ namespace local_quizmakeup\local;
  * not change what somebody has said. Built-in reasons are stored as "@key" and shown in the language of the reader.
  */
 final class reasons {
+    /** @var string stands for a reason that was deleted after some time */
+    public const REMOVED = '@removed';
+
     /** @var string[] used while the site has no list of its own */
     private const BUILTIN = ['ill', 'family', 'otherexam', 'technical', 'else'];
 
@@ -54,6 +57,9 @@ final class reasons {
      * @return string safe for HTML
      */
     public static function label(string $stored): string {
+        if ($stored === self::REMOVED) {
+            return get_string('reason_removed', 'local_quizmakeup');
+        }
         $key = substr($stored, 1);
         if (str_starts_with($stored, '@') && in_array($key, self::BUILTIN, true)) {
             return get_string('reason_' . $key, 'local_quizmakeup');

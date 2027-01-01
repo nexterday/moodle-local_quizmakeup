@@ -42,10 +42,10 @@ final class eligibility {
     public const LATER = 'later';
 
     /** @var string[] states of an attempt that count as "has handed in" */
-    private const DONE = ['submitted', 'finished'];
+    public const DONE = ['submitted', 'finished'];
 
     /** @var string[] states that count as "was there" */
-    private const BEGUN = ['inprogress', 'overdue', 'submitted', 'finished'];
+    public const BEGUN = ['inprogress', 'overdue', 'submitted', 'finished'];
 
     /**
      * Use for_student() instead.

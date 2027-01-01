@@ -40,9 +40,36 @@ function local_quizmakeup_extend_settings_navigation(settings_navigation $settin
     if (!$cm || $cm->modname !== 'quiz' || !$node) {
         return;
     }
-    $works = has_any_capability(['local/quizmakeup:decide', 'local/quizmakeup:checkreason'], $context);
-    if ($works || has_all_capabilities(['local/quizmakeup:managesittings', 'mod/quiz:manageoverrides'], $context)) {
-        $url = new moodle_url('/local/quizmakeup/' . ($works ? 'cases' : 'setup') . '.php', ['id' => $cm->id]);
+    $manages = has_all_capabilities(['local/quizmakeup:managesittings', 'mod/quiz:manageoverrides'], $context);
+    $page = match (true) {
+        has_any_capability(['local/quizmakeup:decide', 'local/quizmakeup:checkreason'], $context) => 'cases',
+        $manages => 'setup',
+        has_capability('local/quizmakeup:attendance', $context) => 'sittings',
+        default => null,
+    };
+    if ($page) {
+        $url = new moodle_url("/local/quizmakeup/$page.php", ['id' => $cm->id]);
         $node->add(get_string('requests', 'local_quizmakeup'), $url, navigation_node::TYPE_SETTING, null, 'local_quizmakeup');
     }
+}
+
+/**
+ * Sends a document of a request.
+ *
+ * @param stdClass $course the course
+ * @param cm_info|stdClass|null $cm the quiz
+ * @param context $context context of the file
+ * @param string $filearea file area
+ * @param array $args request and file name
+ * @param bool $forcedownload not used, documents are always downloaded
+ * @param array $options not used
+ * @return bool false when the file is not found or not allowed
+ */
+function local_quizmakeup_pluginfile($course, $cm, $context, string $filearea, array $args, bool $forcedownload, array $options) {
+    $isours = $context->contextlevel === CONTEXT_MODULE && $cm && $cm->modname === 'quiz';
+    if (!$isours || $filearea !== \local_quizmakeup\local\documents::AREA) {
+        return false;
+    }
+    require_login($course, false, $cm);
+    return \local_quizmakeup\local\documents::send($cm, $args);
 }

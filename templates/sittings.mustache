@@ -29,6 +29,7 @@
         "id": 5,
         "sesskey": "abc",
         "new": "https://example.com/new",
+        "empty": "",
         "hasrows": true,
         "rows": [
             {
@@ -37,6 +38,7 @@
                 "note": "",
                 "places": "3 / 20",
                 "over": false,
+                "list": "https://example.com/list",
                 "edit": "https://example.com/edit",
                 "delete": "",
                 "sitting": 3
@@ -62,7 +64,8 @@
                 <td data-label="{{#str}}room, local_quizmakeup{{/str}}">{{room}}</td>
                 <td data-label="{{#str}}col_places, local_quizmakeup{{/str}}">{{places}}</td>
                 <td class="quizmakeup-actions">
-                    <a href="{{edit}}" aria-label="{{#str}}edit_named, local_quizmakeup, {{date}}{{/str}}">{{#str}}edit{{/str}}</a>
+                    {{#list}}<a href="{{list}}" aria-label="{{#str}}list_named, local_quizmakeup, {{date}}{{/str}}">{{#str}}sitting_list, local_quizmakeup{{/str}}</a>{{/list}}
+                    {{#edit}}<a href="{{edit}}" aria-label="{{#str}}edit_named, local_quizmakeup, {{date}}{{/str}}">{{#str}}edit{{/str}}</a>{{/edit}}
                     {{#delete}}<form action="{{delete}}" method="post" class="d-inline">
                         <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="sitting" value="{{sitting}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
                         <button type="submit" name="action" value="delete" class="btn btn-link p-0" aria-label="{{#str}}delete_named, local_quizmakeup, {{date}}{{/str}}">{{#str}}delete{{/str}}</button>
@@ -72,5 +75,6 @@
         </tbody>
     </table>
     {{/hasrows}}
-    <a href="{{new}}" class="btn btn-primary">{{#str}}sitting_new, local_quizmakeup{{/str}}</a>
+    {{#empty}}<div class="alert alert-info">{{empty}}</div>{{/empty}}
+    {{#new}}<a href="{{new}}" class="btn btn-primary">{{#str}}sitting_new, local_quizmakeup{{/str}}</a>{{/new}}
 </div>

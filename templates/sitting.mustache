@@ -1,0 +1,100 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_quizmakeup/sitting
+
+    Who is expected at a sitting, and who came.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "date": "Friday, 8 January 2027, 9:00 to 10:30",
+        "room": "HG F 1",
+        "note": "Bring your card.",
+        "hasrows": true,
+        "hasbegun": true,
+        "empty": "Nobody is expected.",
+        "action": "https://example.com/sitting.php",
+        "id": 5,
+        "sitting": 3,
+        "sesskey": "abc",
+        "rows": [
+            {
+                "seat": 4,
+                "name": "Mia Keller",
+                "extra": "15 mins",
+                "begun": "9:02",
+                "options": [
+                    {
+                        "value": "",
+                        "label": "Not noted",
+                        "selected": false
+                    },
+                    {
+                        "value": "1",
+                        "label": "Came",
+                        "selected": true
+                    },
+                    {
+                        "value": "0",
+                        "label": "Did not come",
+                        "selected": false
+                    }
+                ]
+            }
+        ]
+    }
+}}
+<div class="quizmakeup">
+    <h3>{{date}}{{#room}}, {{room}}{{/room}}</h3>
+    {{#note}}<p class="quizmakeup-text">{{note}}</p>{{/note}}
+    {{^hasrows}}<div class="alert alert-info">{{empty}}</div>{{/hasrows}}
+    {{#hasrows}}
+    <form action="{{action}}" method="post">
+        <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="sitting" value="{{sitting}}">
+        <input type="hidden" name="save" value="1"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <table class="table quizmakeup-table">
+            <caption class="visually-hidden">{{#str}}sitting_list, local_quizmakeup{{/str}}</caption>
+            <thead><tr>
+                <th scope="col">{{#str}}student, local_quizmakeup{{/str}}</th>
+                <th scope="col">{{#str}}col_extra, local_quizmakeup{{/str}}</th>
+                <th scope="col">{{#str}}col_begun, local_quizmakeup{{/str}}</th>
+                <th scope="col">{{#str}}col_came, local_quizmakeup{{/str}}</th>
+            </tr></thead>
+            <tbody>
+                {{#rows}}<tr>
+                    <th scope="row">{{name}}</th>
+                    <td data-label="{{#str}}col_extra, local_quizmakeup{{/str}}">{{extra}}{{^extra}}-{{/extra}}</td>
+                    <td data-label="{{#str}}col_begun, local_quizmakeup{{/str}}">{{begun}}{{^begun}}-{{/begun}}</td>
+                    <td data-label="{{#str}}col_came, local_quizmakeup{{/str}}">
+                        {{#hasbegun}}<select name="came[{{seat}}]" class="form-select w-auto d-inline-block" aria-label="{{#str}}came_named, local_quizmakeup, {{name}}{{/str}}">
+                            {{#options}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/options}}
+                        </select>{{/hasbegun}}{{^hasbegun}}-{{/hasbegun}}
+                    </td>
+                </tr>{{/rows}}
+            </tbody>
+        </table>
+        {{#hasbegun}}
+        <p>{{#str}}attendance_note, local_quizmakeup{{/str}}</p>
+        <button type="submit" class="btn btn-primary">{{#str}}savechanges{{/str}}</button>
+        {{/hasbegun}}
+        {{^hasbegun}}<p>{{#str}}attendance_later, local_quizmakeup{{/str}}</p>{{/hasbegun}}
+    </form>
+    {{/hasrows}}
+</div>

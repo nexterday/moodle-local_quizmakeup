@@ -19,3 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The same new date for many people, with a preview of each change. The work runs in the background and can be interrupted.
 - Staff can open a case for somebody who has called.
 - Hooks for other plugins: `request_changed` and `collect_sittings`.
+- Documents: none, shown in person or uploaded. Only the student and those who decide can open them, always as a download. Staff can ask for one again.
+- List of a sitting: who is expected, who has begun the quiz, who came. Whoever did not come goes back to those who decide.
+- Reminders before the new date, for a missing document, and for staff when requests wait.
+- Documents, reasons and whole requests are deleted after times that the site sets.
