@@ -29,7 +29,6 @@ use local_quizmakeup\form\new_form;
 use local_quizmakeup\local\cases;
 use local_quizmakeup\local\eligibility;
 use local_quizmakeup\local\messages;
-use local_quizmakeup\local\override_writer;
 use local_quizmakeup\local\page;
 use local_quizmakeup\output\staff_nav;
 
@@ -51,7 +50,7 @@ if ($form->is_cancelled()) {
 if ($data = $form->get_data()) {
     // The list holds only people of the own groups, so a changed id ends here.
     isset($students[$data->userid]) || throw new moodle_exception('error_othergroup', 'local_quizmakeup', $url);
-    $kind = eligibility::kind_now((new override_writer((int) $access->quiz->id))->get_effective((int) $data->userid));
+    $kind = eligibility::kind_now($access->overrides()->get_effective((int) $data->userid));
     $values = ['reason' => $data->reason, 'reasontext' => $data->reasontext ?? ''];
     try {
         $case = cases::open($access, (int) $data->userid, $kind, $values, (int) $USER->id);

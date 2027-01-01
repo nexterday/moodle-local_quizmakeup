@@ -32,7 +32,6 @@ use local_quizmakeup\local\clashes;
 use local_quizmakeup\local\documents;
 use local_quizmakeup\local\eligibility;
 use local_quizmakeup\local\grants;
-use local_quizmakeup\local\override_writer;
 use local_quizmakeup\local\page;
 use local_quizmakeup\local\reasons;
 use local_quizmakeup\local\settings;
@@ -111,7 +110,7 @@ final class case_card implements \core\output\named_templatable, \core\output\re
     private function get_facts(): array {
         $case = $this->case;
         $userid = (int) $case->userid;
-        $writer = new override_writer((int) $this->access->quiz->id);
+        $writer = $this->access->overrides();
         $times = $writer->get_effective($userid);
         $date = util::range($times['timeopen'], $times['timeclose']);
         $facts = [[$case->state === cases::GRANTED ? 'fact_newdate' : 'fact_date', $date]];
@@ -171,7 +170,7 @@ final class case_card implements \core\output\named_templatable, \core\output\re
     private function get_suggestion(): array {
         $userid = (int) $this->case->userid;
         $values = suggestion::get($this->access, $this->case);
-        $times = (new override_writer((int) $this->access->quiz->id))->get_effective($userid);
+        $times = $this->access->overrides()->get_effective($userid);
         $after = $values + $times;
         $problem = '';
         try {

@@ -87,7 +87,7 @@ final class cases {
      * @param access $access the quiz
      * @param int $userid the student
      * @param string $kind one of the kinds of eligibility
-     * @param array $values reason, and if wanted reasontext and wanted (a time)
+     * @param array $values reason, and if wanted reasontext, wanted (a time), nodocument and batch
      * @param int|null $openedby who does it, the student if left out
      * @return \stdClass the request
      */
@@ -120,7 +120,7 @@ final class cases {
                 'timecreated' => $now, 'timemodified' => $now,
             ];
             $case->id = $DB->insert_record('local_quizmakeup_case', $case);
-            self::log($case, 'sent', $openedby);
+            self::log($case, 'sent', $openedby, array_intersect_key($values, ['batch' => 0]));
             return self::get($access, (int) $case->id);
         });
         \local_quizmakeup\event\request_sent::from_case($access, $case, $openedby)->trigger();

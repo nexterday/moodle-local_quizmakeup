@@ -100,7 +100,6 @@ if ($batch !== '') {
     $form = new bulk_form($url->out(false), $custom, 'post', '', ['class' => 'quizmakeup-form']);
     $start = suggestion::get($access, (object) ['userid' => 0, 'kind' => 'missed']);
     $form->set_data(['id' => $id, 'timeopen' => $start['timeopen'], 'timeclose' => $start['timeclose']]);
-    $data += ['text' => get_string('bulk_intro', 'local_quizmakeup'), 'form' => $form->render()];
     if ($sent = $form->get_data()) {
         $userids = match ($sent->who) {
             'group' => array_keys(isset($groups[$sent->groupid]) ? $access->get_students((int) $sent->groupid) : []),
@@ -121,6 +120,9 @@ if ($batch !== '') {
             'left' => count($plan) - count($good), 'warnings' => warnings::get($access, null, $values),
             'rows' => array_map(fn(int $userid): array => $plan[$userid] + ['name' => fullname($students[$userid])], $userids),
         ] + $values;
+    } else {
+        // Only when it is shown: its scripts would look for it on the page of the preview.
+        $data += ['text' => get_string('bulk_intro', 'local_quizmakeup'), 'form' => $form->render()];
     }
 }
 echo $OUTPUT->header();

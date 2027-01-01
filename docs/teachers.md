@@ -32,13 +32,17 @@ A sitting is a makeup date with a room and a number of places. Requests get the 
 
 ## Many at once
 
-After a fire alarm or a network fault, *Many at once* gives a whole group or everybody who missed the quiz the same date. First you see who gets it and who is left out and why. Then it runs in the background.
+After a fire alarm or a network fault, *Many at once* gives a whole group or everybody who missed the quiz the same date. First you see who gets it and who is left out and why. A sitting with too few places is shown there too. Then it runs in the background.
+
+*Undo all* takes the dates back from everybody who has not begun. Whoever had asked waits again. Whoever was only on the list does not, and reads that the date was taken back.
 
 ## Without a person
 
 *Grant some requests automatically* is off at first. Switched on, a simple request is granted at once: asked before the quiz has closed, the first one of this person in the course, with a new date that is not too far away. Everything unusual still waits for you: a missing document, another quiz at the same time, full sittings, or anything that would show a note on the card.
 
 ## Questions
+
+**Extra time is missing in the new date.** It is taken from the exception the person already has in this quiz, also when another plugin has entered it. If extra time is entered only after the quiz was missed or after the date was granted, set the time limit under *Grant another date*.
 
 **A student sees no card.** The time to ask is over, there is an attempt already, the quiz has no closing date, or the person is not enrolled at the moment. *Open a case* still works for you.
 

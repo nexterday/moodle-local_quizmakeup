@@ -41,6 +41,9 @@ final class access {
     /** @var array groups whose members a person sees, null for everybody; by person */
     private array $groups = [];
 
+    /** @var override_writer|null reads what applies to a person */
+    private ?override_writer $overrides = null;
+
     /** @var settings|null the settings, read when they are needed */
     private ?settings $settings = null;
 
@@ -210,6 +213,17 @@ final class access {
         $names = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;
         $sql = "SELECT u.id, $names FROM {user} u JOIN ($enrolled) e ON e.id = u.id WHERE $where ORDER BY $sort";
         return $DB->get_records_sql($sql, $params + $more + $sortparams);
+    }
+
+    /**
+     * Reads what applies to a person. Shared, because a list of people asks for it many times.
+     *
+     * For writing use an own one: the quiz may have changed since this one was made.
+     *
+     * @return override_writer
+     */
+    public function overrides(): override_writer {
+        return $this->overrides ??= new override_writer((int) $this->quiz->id);
     }
 
     /**

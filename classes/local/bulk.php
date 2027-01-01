@@ -43,7 +43,7 @@ final class bulk {
         global $DB;
         $select = "quiz = ? AND preview = 0 AND state IN ('inprogress', 'overdue', 'submitted', 'finished')";
         $there = $DB->get_fieldset_select('quiz_attempts', 'DISTINCT userid', $select, [$access->quiz->id]);
-        $writer = new override_writer((int) $access->quiz->id);
+        $writer = $access->overrides();
         $ismissed = function (int $userid) use ($writer): bool {
             return eligibility::kind_now($writer->get_effective($userid)) === eligibility::MISSED;
         };
@@ -59,8 +59,9 @@ final class bulk {
      * @return array userid => now, new, note, problem (both texts, not escaped)
      */
     public static function plan(access $access, array $userids, array $values): array {
-        $writer = new override_writer((int) $access->quiz->id);
+        $writer = $access->overrides();
         $plan = [];
+        $free = self::get_places($access, (int) ($values['sittingid'] ?? 0));
         foreach ($userids as $userid) {
             $times = $writer->get_effective($userid);
             $own = self::get_values($access, $userid, $values);
@@ -68,6 +69,9 @@ final class bulk {
             try {
                 $case = (object) ['userid' => $userid, 'kind' => eligibility::kind_now($times)];
                 grants::require_possible($access, $case, array_diff_key($own, ['sittingid' => 0]));
+                if (--$free < 0) {
+                    throw new \moodle_exception('error_full', 'local_quizmakeup');
+                }
             } catch (\moodle_exception $e) {
                 $problem = $e->getMessage();
             }
@@ -86,6 +90,18 @@ final class bulk {
     }
 
     /**
+     * Free places of a sitting.
+     *
+     * @param access $access the quiz
+     * @param int $sittingid the sitting, 0 for an own date
+     * @return int a very high number when there is no limit
+     */
+    private static function get_places(access $access, int $sittingid): int {
+        $sitting = $sittingid ? sittings::get($access, $sittingid) : null;
+        return $sitting && $sitting->places ? max(0, $sitting->places - $sitting->taken) : PHP_INT_MAX;
+    }
+
+    /**
      * The values for one person: the common date plus the own extra time.
      *
      * @param access $access the quiz
@@ -95,7 +111,7 @@ final class bulk {
      */
     private static function get_values(access $access, int $userid, array $values): array {
         $extra = suggestion::get_extra($access, $userid);
-        $times = (new override_writer((int) $access->quiz->id))->get_effective($userid);
+        $times = $access->overrides()->get_effective($userid);
         $attempts = suggestion::get_attempts($access, $userid, $times);
         if (!empty($values['sittingid'])) {
             return suggestion::from_sitting(sittings::get($access, (int) $values['sittingid']), $extra) + $attempts;
@@ -121,14 +137,15 @@ final class bulk {
             return;
         }
         $own = self::get_values($access, $userid, $values);
-        $kind = eligibility::kind_now((new override_writer((int) $access->quiz->id))->get_effective($userid));
+        $kind = eligibility::kind_now($access->overrides()->get_effective($userid));
         // Look first: a request that cannot be granted must not stay behind as a waiting one.
         $person = (object) ['userid' => $userid, 'kind' => $kind];
         grants::require_possible($access, $person, array_diff_key($own, ['sittingid' => 0]));
         $case = cases::of_person((int) $access->quiz->id, $userid)[0] ?? null;
         if (!$case || !in_array($case->state, cases::OPEN, true)) {
             // Nobody has to prove that the bus did not come.
-            $case = cases::open($access, $userid, $kind, ['reason' => $reason, 'nodocument' => true], $by);
+            $values = ['reason' => $reason, 'nodocument' => true, 'batch' => $batch];
+            $case = cases::open($access, $userid, $kind, $values, $by);
         }
         if (!in_array($case->state, grants::grantable($access), true)) {
             $case = grants::check($access, (int) $case->id, null, $by);

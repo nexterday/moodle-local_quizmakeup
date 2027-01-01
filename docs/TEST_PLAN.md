@@ -21,6 +21,31 @@ vendor/bin/phpunit --testsuite local_quizmakeup_testsuite
 
 A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizmakeup/tests/local/override_writer_test.php`. From Moodle 5.1 on the plugin lies under `public/`. A pass is a line `OK` without skipped or risky tests.
 
+Browser tests, with a browser and the `behat_` settings in `config.php`:
+
+```bash
+php admin/tool/behat/cli/init.php --axe
+vendor/bin/behat --config <behat_dataroot>/behatrun/behat/behat.yml --tags @local_quizmakeup
+```
+
+`init.php` prints the exact command for your site. A pass says `9 scenarios (9 passed)`. They cover TP-30, TP-32, TP-50, TP-56, TP-57, TP-70, TP-130 and the accessibility of the pages they open.
+
+## Smoke test, about 15 minutes
+
+One quiz that closed yesterday, one teacher, two students.
+
+- [ ] **TP-01** Nothing shows before the plugin is switched on.
+- [ ] **TP-02** The preset *Simple* is saved for the quiz.
+- [ ] **TP-30** A student asks for a new date.
+- [ ] **TP-31** The teacher has a message without the reason.
+- [ ] **TP-50** One click grants the date, and the student can begin then.
+- [ ] **TP-57** Undo brings the old dates back.
+- [ ] **TP-56** A declined request shows the answer.
+- [ ] **TP-32** The student withdraws the next request.
+- [ ] **TP-70** *Many at once* shows both students and grants after cron has run.
+- [ ] **TP-59** A student opens `cases.php` by address and is refused.
+- [ ] **TP-141** A copy of the quiz has the settings and no request.
+
 ## Test data
 
 | What | Values |
@@ -52,6 +77,8 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 ## On the page of the quiz
 
 - [ ] **TP-20 Beside others.** With another plugin that shows a box under the description, both boxes are there. Try Boost and Classic.
+- [ ] **TP-21 Extra time from another plugin.** With `local_accommodation`, give Noah 25 percent more time before the quiz. Let him miss it, grant a sitting of 90 minutes: open for 113 minutes, limit 113 minutes. Run the tasks of the other plugin: nothing changes. Undo: his old exception is back.
+- [ ] **TP-22 Extra time entered too late.** The same, but enter it after the quiz was missed. The new date has no extra time; add it under *Grant another date*.
 
 ## Asking for a new date
 
@@ -89,6 +116,8 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 - [ ] **TP-72 Undo all.** Undo the list after one person has begun. Everybody else has the old dates, this person keeps the new one.
 - [ ] **TP-73 Right lost.** Take the role away between the confirmation and the next cron run. Nothing is granted.
 - [ ] **TP-74 No reason chosen.** The form is not sent before a reason is chosen.
+- [ ] **TP-75 Too few places.** Choose a sitting with two free places for ten people. The preview names two with a new date, and eight for whom no place is free.
+- [ ] **TP-76 Who never asked.** Mia has asked, Luca has not. Grant both the same date in one list and undo it. Mia waits again. Luca does not, and reads that the new date was taken back.
 
 ## Documents (automatic: `documents_test.php`)
 
@@ -136,3 +165,48 @@ A single test: `vendor/bin/phpunit --filter test_extra_time_survives local/quizm
 - [ ] **TP-142 Reset.** Reset the course with *Delete all user overrides*. Requests and sittings are gone, the settings stay.
 - [ ] **TP-143 Own data.** As data protection officer export the data of Mia: her requests with dates, history and document, no name of a teacher.
 - [ ] **TP-144 Deleted.** Delete the data of the teacher. The history of the request says *Somebody who is no longer known here*.
+
+## Life of a request (automatic: `flow_test.php`)
+
+- [ ] **TP-150 Each preset.** Ask, decide and begin the quiz once with *Simple*, *Exam office* and *School*. In *School* the student has no form and staff open the case.
+- [ ] **TP-151 Settings changed on the way.** Mia has asked. Switch on documents and two steps. Her request can still be decided, and nothing is lost.
+- [ ] **TP-152 Suspended.** Suspend Luca in the course after his date was granted. He cannot open the quiz and gets no reminder. Make him active again: the date is still there.
+
+## Real test
+
+A trial on a running site, from the request to the undo.
+
+**Data.** `tests/trial/trial.php` is in the repository, not in the download. On a test site:
+
+```bash
+php local/quizmakeup/tests/trial/trial.php
+```
+
+It makes the course *Physics 101: Mechanics & Energy* with ten students in two separate groups and a midterm that everybody has missed. Half of them ask, with texts like `p<0.05 & <b>x</b>`. Then it grants a date to all, stops after a third, starts again, and undoes everything. Another number can be given: `trial.php 400`. A second value sets the password of `trial1`, `trial2` and so on, to look at the pages as one of them.
+
+**Pass.** Each line of the result ends with `ok`: one exception per person, no doubles, nothing left after the undo, and only those who asked wait again.
+
+**By hand afterwards.** As teacher look at the list, a card, *Many at once* and *Sittings* at a width of 390, 768, 1366 and 1920 pixels. As student look at the quiz and the request on a phone. Back up the course and restore it (TP-140). Let cron run and look for failed tasks.
+
+**Failures on purpose.** The stop in the middle is part of the script. Add TP-51 (two teachers), TP-54 (last place) and TP-73 (right lost).
+
+**Figures** of version 1.0.0, 1 January 2027, PHP 8.3, PostgreSQL, on a laptop that was busy with other work:
+
+| Step | 10 people, 5.0 | 10 people, 5.3 | 400 people, 5.0 | 400 people, 5.3 |
+|:--|--:|--:|--:|--:|
+| Find who has missed it | 0.01 s | 0.02 s | 0.55 s | 0.45 s |
+| Preview | 0.09 s | 0.11 s | 3.44 s | 3.40 s |
+| Grant, with one stop | 0.18 s | 0.17 s | 7.2 s | 6.6 s |
+| Undo all | 0.10 s | 0.11 s | 4.2 s | 3.9 s |
+
+Backup of the course with 400 people took 2 to 3 seconds, restore 4 to 6 seconds.
+
+## Tracing a fault
+
+- **No card on the quiz page:** *Site administration > Plugins > Local plugins > Quiz makeup requests* (switched on, which quizzes), the settings of the quiz, its closing date, and whether the person has an attempt.
+- **The quiz is not open at the new date:** *Overrides* in the quiz. The table `quiz_overrides` has one row per person; `local_quizmakeup_grant` holds what was there before.
+- **Granted for many, nothing happens:** cron. The table `task_adhoc` shows what waits, *Task logs* what failed.
+- **Who did what:** *What has happened* on the card, and the log of the course.
+- **A card that fails** never stops the quiz. With developer debugging the quiz page names the fault.
+
+A report needs the versions of Moodle and the plugin, the settings of the quiz, the dates and exceptions of the person, and the steps. No reasons and no names of students, please.

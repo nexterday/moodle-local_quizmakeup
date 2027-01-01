@@ -141,13 +141,14 @@ final class grants {
      * @param access $access the quiz
      * @param int $caseid the request
      * @param int|null $revision what the person has seen
+     * @param string|null $batch name of the group of grants, when the whole group is taken back
      * @return array the request, and whether everything is as it was before
      */
-    public static function undo(access $access, int $caseid, ?int $revision = null): array {
+    public static function undo(access $access, int $caseid, ?int $revision = null, ?string $batch = null): array {
         global $USER;
         $by = (int) $USER->id;
         $complete = true;
-        $work = function (\stdClass $case) use ($access, $by, &$complete): array {
+        $work = function (\stdClass $case) use ($access, $by, $batch, &$complete): array {
             global $DB;
             if (!self::can_undo($access, $case)) {
                 throw new \moodle_exception('error_undo', 'local_quizmakeup');
@@ -164,14 +165,20 @@ final class grants {
                 ]);
             }
             sittings::seat($access, $case, null);
+            // Nobody has asked for what came with the group of grants, so nobody waits for a decision either.
+            $sent = ['caseid' => $case->id, 'action' => 'sent'];
+            $details = (array) json_decode((string) $DB->get_field('local_quizmakeup_log', 'details', $sent), true);
+            $isown = $batch !== null && ($details['batch'] ?? '') === $batch;
+            $waits = $case->checkedby ? cases::CHECKED : cases::SENT;
             return [
-                'state' => $case->checkedby ? cases::CHECKED : cases::SENT, 'decidedby' => null, 'timedecided' => null,
+                'state' => $isown ? cases::WITHDRAWN : $waits, 'decidedby' => null, 'timedecided' => null,
                 'sittingid' => null,
             ];
         };
         $case = cases::change($access, $caseid, [cases::GRANTED], 'undone', $work, $by, $revision);
         \local_quizmakeup\event\grant_undone::from_case($access, $case, $by)->trigger();
-        return [self::announce($access, $case, 'undone'), $complete];
+        $type = $case->state === cases::WITHDRAWN ? 'takenback' : 'undone';
+        return [self::announce($access, $case, $type), $complete];
     }
 
     /**
@@ -202,7 +209,7 @@ final class grants {
     public static function require_possible(access $access, \stdClass $case, array $changes): void {
         $userid = (int) $case->userid;
         $stop = fn(string $why) => throw new \moodle_exception($why, 'local_quizmakeup');
-        $times = (new override_writer((int) $access->quiz->id))->get_effective($userid);
+        $times = $access->overrides()->get_effective($userid);
         $after = array_merge($times, $changes);
         $settings = $access->settings();
         match (true) {
@@ -229,7 +236,7 @@ final class grants {
      */
     private static function announce(access $access, \stdClass $case, string $action): \stdClass {
         messages::queue($action, $case);
-        cases::tell($access, $case, $action);
+        cases::tell($access, $case, $action === 'takenback' ? 'undone' : $action);
         return $case;
     }
 }

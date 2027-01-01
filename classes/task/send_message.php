@@ -42,6 +42,7 @@ final class send_message extends \core\task\adhoc_task {
         'moved' => [cases::GRANTED],
         'declined' => [cases::DECLINED],
         'undone' => cases::OPEN,
+        'takenback' => [cases::WITHDRAWN],
         'absent' => cases::OPEN,
         'remind' => [cases::GRANTED],
         'docmissing' => [...cases::OPEN, cases::GRANTED],

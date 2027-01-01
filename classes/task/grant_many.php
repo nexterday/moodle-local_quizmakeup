@@ -115,7 +115,7 @@ final class grant_many extends \core\task\adhoc_task {
         $count = [0, 0];
         foreach (bulk::get_batch($access, $batch) as $grant) {
             if (!$grant->timeundone) {
-                $done = $this->try_one((int) $grant->userid, fn() => grants::undo($access, (int) $grant->caseid));
+                $done = $this->try_one((int) $grant->userid, fn() => grants::undo($access, (int) $grant->caseid, null, $batch));
                 $count[$done ? 0 : 1]++;
             }
         }

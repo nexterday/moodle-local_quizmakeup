@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps, drawn as bars of time. Noah has 90 minutes like everybody and 23 minutes of extra time. The makeup sitting lasts 90 minutes. The new date gets the 23 minutes on top, without anybody typing them.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="191" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 the missed quiz</text>
+<text x="26" y="78" font-size="14" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">others: 90 min</text>
+<rect x="26" y="87" width="150" height="16" rx="2" fill="#1f2328"/>
+<text x="26" y="130" font-size="14" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Noah: 113 min</text>
+<rect x="26" y="139" width="150" height="16" rx="2" fill="#1f2328"/>
+<rect x="179" y="139" width="38" height="16" rx="2" fill="#0f766e"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Noah has 23 minutes</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">of extra time.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="150" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 the sitting</text>
+<text x="332" y="78" font-size="14" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Thursday: 90 min</text>
+<rect x="332" y="87" width="150" height="16" rx="2" fill="#1f2328"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">It was made for</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">everybody.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="160" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 the new date</text>
+<text x="638" y="78" font-size="14" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Noah on Thursday: 113 min</text>
+<rect x="638" y="87" width="150" height="16" rx="2" fill="#1f2328"/>
+<rect x="791" y="87" width="38" height="16" rx="2" fill="#0f766e"/>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The 23 minutes are</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">added for Noah.</text>
+</g>
+</svg>

@@ -95,6 +95,8 @@ final class bulk_test extends makeup_testcase {
         global $DB;
         $access = $this->switch_on($this->create_quiz());
         $ids = array_map(fn() => (int) $this->create_person()->id, range(1, 4));
+        // The last one has asked before the strike was known.
+        cases::open($access, $ids[3], 'missed', ['reason' => '@ill']);
         foreach ([$ids[0], $ids[1]] as $userid) {
             bulk::grant_one($access, $userid, self::DATE, '@technical', 2, 'net');
         }
@@ -106,7 +108,22 @@ final class bulk_test extends makeup_testcase {
         grant_many::queue($access, 'net');
         $this->assertStringContainsString('4 done, 0 not possible', $this->run_tasks());
         $this->assertSame(0, $DB->count_records('quiz_overrides'));
-        $this->assertSame(4, $DB->count_records('local_quizmakeup_case', ['state' => 'sent']));
+        // Only who has asked waits for a decision.
+        $this->assertEquals([$ids[3]], $DB->get_fieldset('local_quizmakeup_case', 'userid', ['state' => 'sent']));
+        $this->assertSame(3, $DB->count_records('local_quizmakeup_case', ['state' => 'withdrawn']));
+        $state = new \local_quizmakeup\output\request_state($access, cases::of_person((int) $access->quiz->id, $ids[0]));
+        $this->assertSame('The new date was taken back', $state->get_summary()['title']);
+    }
+
+    /**
+     * The list says beforehand who finds no place at the sitting.
+     */
+    public function test_places(): void {
+        $access = $this->switch_on($this->create_quiz());
+        $ids = array_map(fn() => (int) $this->create_person()->id, range(1, 3));
+        $sittingid = sittings::save($access, 0, self::DATE + ['places' => 2, 'room' => '', 'note' => '']);
+        $plan = bulk::plan($access, $ids, ['sittingid' => $sittingid]);
+        $this->assertSame(['', '', 'This sitting has no free place.'], array_column($plan, 'problem'));
     }
 
     /**
