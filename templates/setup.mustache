@@ -25,11 +25,17 @@
     Example context (json):
     {
         "filled": true,
+        "canshare": true,
+        "action": "https://example.com/setup.php",
+        "id": 5,
+        "sesskey": "abc",
         "presets": [
             {
                 "name": "Simple",
                 "text": "One teacher decides.",
                 "url": "https://example.com/?preset=simple",
+                "preset": "site1",
+                "candelete": true,
                 "active": true
             },
             {
@@ -50,9 +56,23 @@
         <li class="border rounded p-3{{#active}} border-primary{{/active}}">
             <a href="{{url}}" class="fw-bold d-inline-block"{{#active}} aria-current="true"{{/active}}>{{name}}</a>
             <div class="text-body-secondary">{{text}}</div>
+            {{#candelete}}<form action="{{action}}" method="post">
+                <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="preset" value="{{preset}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="drop">
+                <button type="submit" class="btn btn-link p-0" aria-label="{{#str}}preset_delete_named, local_quizmakeup, {{name}}{{/str}}">{{#str}}delete{{/str}}</button>
+            </form>{{/candelete}}
         </li>
         {{/presets}}
     </ul>
     {{#filled}}<div class="alert alert-info" role="status">{{#str}}preset_filled, local_quizmakeup{{/str}}</div>{{/filled}}
     {{{form}}}
+    {{#canshare}}<form action="{{action}}" method="post" class="border-top pt-3 mt-4">
+        <input type="hidden" name="id" value="{{id}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="keep">
+        <label for="quizmakeup-label">{{#str}}preset_keep, local_quizmakeup{{/str}}</label>
+        <div class="d-flex flex-wrap gap-2 mt-1">
+            <input type="text" id="quizmakeup-label" name="label" maxlength="100" required class="form-control w-auto">
+            <button type="submit" class="btn btn-outline-secondary">{{#str}}preset_keep_button, local_quizmakeup{{/str}}</button>
+        </div>
+    </form>{{/canshare}}
 </div>

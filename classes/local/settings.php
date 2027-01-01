@@ -59,6 +59,11 @@ final class settings {
         'settimelimit' => [1, 0, 1],
         'setattempt' => [1, 0, 1],
         'suggestdays' => [7, 1, 60],
+        // Granted without a person.
+        'autogrant' => [0, 0, 1],
+        'autoahead' => [1, 0, 1],
+        'autolimit' => [1, 1, 20],
+        'autodays' => [14, 1, 60],
         // Reminders. 0 switches one off.
         'remindhours' => [24, 0, 168],
         'staffdays' => [3, 0, 60],

@@ -32,6 +32,7 @@ use local_quizmakeup\local\documents;
 use local_quizmakeup\local\eligibility;
 use local_quizmakeup\local\messages;
 use local_quizmakeup\local\page;
+use local_quizmakeup\local\rules;
 use local_quizmakeup\local\settings;
 use local_quizmakeup\local\util;
 use local_quizmakeup\output\request_state;
@@ -90,8 +91,12 @@ if (!$isopen && $possible->kind && (!$cases || $action === 'new')) {
         if ($draftid && file_get_draft_area_info($draftid)['filecount']) {
             documents::save($access, $case, $draftid);
         }
-        messages::queue('sent', $case);
-        redirect($url, get_string('request_sent', 'local_quizmakeup'), null, \core\output\notification::NOTIFY_SUCCESS);
+        $isgranted = (bool) rules::apply($access, (int) $case->id);
+        if (!$isgranted) {
+            messages::queue('sent', $case);
+        }
+        $text = get_string($isgranted ? 'request_granted' : 'request_sent', 'local_quizmakeup');
+        redirect($url, $text, null, \core\output\notification::NOTIFY_SUCCESS);
     }
 }
 

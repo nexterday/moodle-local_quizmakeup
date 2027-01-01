@@ -45,7 +45,6 @@ final class provider_test extends makeup_testcase {
         ],
         'local_quizmakeup_seat' => ['id', 'sittingid', 'caseid', 'timecreated'],
         'local_quizmakeup_grant' => ['id', 'caseid', 'quizid', 'overrideid', 'batch'],
-        'local_quizmakeup_rule' => ['id', 'contextid', 'enabled', 'name', 'settings', 'timecreated', 'timemodified'],
         'local_quizmakeup_log' => ['id', 'caseid', 'quizid', 'courseid'],
     ];
 

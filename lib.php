@@ -54,6 +54,19 @@ function local_quizmakeup_extend_settings_navigation(settings_navigation $settin
 }
 
 /**
+ * Adds the overview to the menu of a category.
+ *
+ * @param navigation_node $node the menu
+ * @param context_coursecat $context the category
+ */
+function local_quizmakeup_extend_navigation_category_settings(navigation_node $node, context_coursecat $context) {
+    if (get_config('local_quizmakeup', 'enabled') && has_capability(\local_quizmakeup\local\overview::RIGHT, $context)) {
+        $url = new moodle_url('/local/quizmakeup/office.php', ['category' => $context->instanceid]);
+        $node->add(get_string('office', 'local_quizmakeup'), $url, navigation_node::TYPE_SETTING, null, 'local_quizmakeup');
+    }
+}
+
+/**
  * Sends a document of a request.
  *
  * @param stdClass $course the course
