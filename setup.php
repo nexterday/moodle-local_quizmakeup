@@ -1,0 +1,73 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Settings of the makeup requests of a quiz.
+ *
+ * @package    local_quizmakeup
+ * @copyright  2027 Nexterday {@link https://github.com/nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+require_once(__DIR__ . '/../../config.php');
+
+use local_quizmakeup\form\setup_form;
+use local_quizmakeup\local\page;
+use local_quizmakeup\local\repository;
+use local_quizmakeup\local\settings;
+
+$id = required_param('id', PARAM_INT);
+$preset = optional_param('preset', '', PARAM_ALPHANUMEXT);
+[$course, $cm] = get_course_and_cm_from_cmid($id, 'quiz');
+require_login($course, false, $cm);
+
+$access = page::open('setup', $id, 'settings_title');
+$access->require('managesittings');
+$url = page::url('setup', $id);
+
+// A preset only fills in the form. Nothing counts before it is saved.
+$values = $access->settings()->all();
+if (isset(settings::PRESETS[$preset])) {
+    $values = (new settings(settings::PRESETS[$preset]))->all();
+} else {
+    $preset = '';
+}
+// The address is given as text: a form drops the parameters of an address object.
+$form = new setup_form($url->out(false), null, 'post', '', ['class' => 'quizmakeup-form']);
+$form->set_data(['id' => $id, 'preset' => $preset, 'enabled' => (int) ($preset !== '' || $access->is_on())] + $values);
+if ($data = $form->get_data()) {
+    // Fields that are hidden in the form are not sent. They keep what is stored.
+    $changes = array_intersect_key((array) $data, array_flip(settings::names()));
+    $chosen = $data->preset !== '' ? $data->preset : ($access->row->preset ?? null);
+    repository::save($access, (bool) $data->enabled, new settings($changes + $access->settings()->all()), $chosen);
+    redirect($url, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
+}
+
+$presets = [];
+foreach (array_keys(settings::PRESETS) as $name) {
+    $presets[] = [
+        'name' => get_string('preset_' . $name, 'local_quizmakeup'),
+        'text' => get_string('preset_' . $name . '_desc', 'local_quizmakeup'),
+        'url' => page::url('setup', $id, ['preset' => $name])->out(false),
+        'active' => $preset === $name,
+    ];
+}
+echo $OUTPUT->header();
+echo $OUTPUT->render_from_template('local_quizmakeup/setup', [
+    'presets' => $presets, 'filled' => $preset !== '', 'form' => $form->render(),
+]);
+echo $OUTPUT->footer();

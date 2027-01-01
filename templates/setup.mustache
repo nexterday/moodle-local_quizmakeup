@@ -1,0 +1,58 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_quizmakeup/setup
+
+    Settings of a quiz with the presets above the form.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "filled": true,
+        "presets": [
+            {
+                "name": "Simple",
+                "text": "One teacher decides.",
+                "url": "https://example.com/?preset=simple",
+                "active": true
+            },
+            {
+                "name": "School",
+                "text": "Staff open the cases.",
+                "url": "https://example.com/?preset=school",
+                "active": false
+            }
+        ],
+        "form": "<form action='https://example.com/' method='post'><button type='submit'>Save</button></form>"
+    }
+}}
+<div class="quizmakeup">
+    <h3>{{#str}}settings_title, local_quizmakeup{{/str}}</h3>
+    <p>{{#str}}presets_intro, local_quizmakeup{{/str}}</p>
+    <ul class="quizmakeup-presets list-unstyled">
+        {{#presets}}
+        <li class="border rounded p-3{{#active}} border-primary{{/active}}">
+            <a href="{{url}}" class="fw-bold d-inline-block"{{#active}} aria-current="true"{{/active}}>{{name}}</a>
+            <div class="text-body-secondary">{{text}}</div>
+        </li>
+        {{/presets}}
+    </ul>
+    {{#filled}}<div class="alert alert-info" role="status">{{#str}}preset_filled, local_quizmakeup{{/str}}</div>{{/filled}}
+    {{{form}}}
+</div>
